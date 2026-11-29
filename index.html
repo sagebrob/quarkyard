@@ -161,9 +161,7 @@
         <button class="dd-btn" aria-expanded="false" aria-controls="m-life">Life Science<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 6l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button>
         <div class="dd-menu" id="m-life" hidden>
           <p class="dd-blurb">Cells, genes, and the body.</p>
-          <ul><li><a href="/p53-simulator/"><span class="mt">Protein Synthesis</span><span class="md">Transcribe and translate a DNA strand; the simulator checks your work.</span></a></li>
-<li><a href="/yeast-uv-simulator/"><span class="mt">Yeast &amp; UV</span><span class="md">Plate yeast, test sunscreen, and count the colonies.</span></a></li>
-<li><a href="/tumor-growth-simulator/"><span class="mt">Tumor Growth</span><span class="md">Grow benign and malignant tumors side by side.</span></a></li>
+          <ul><li><a href="/tumor-growth-simulator/"><span class="mt">Tumor Growth</span><span class="md">Grow benign and malignant tumors side by side.</span></a></li>
 <li><a href="/lung-balloon-simulator/"><span class="mt">Balloon Lung Model</span><span class="md">Compare breathing in healthy lungs and lungs with a tumor.</span></a></li></ul>
         </div>
       </li>
@@ -215,7 +213,6 @@
     <p class="g-sub">Real controls, live graphs, and data you collect yourself.</p>
     <div class="wall" id="wall">
       <a class="w" href="/heating-curve-simulator/"><img src="/thumbs/heating.jpg" alt="Ice to Boiling" loading="lazy"><span>Ice to Boiling</span></a>
-<a class="w" href="/yeast-uv-simulator/"><img src="/thumbs/yeast.jpg" alt="Yeast &amp; UV" loading="lazy"><span>Yeast &amp; UV</span></a>
 <a class="w" href="/rising-seas-simulator/"><img src="/thumbs/risingseas.jpg" alt="Rising Seas" loading="lazy"><span>Rising Seas</span></a>
 <a class="w" href="/phase-change-simulator/"><img src="/thumbs/phase.jpg" alt="Phase Changes" loading="lazy"><span>Phase Changes</span></a>
 <a class="w" href="/tumor-growth-simulator/"><img src="/thumbs/tumor.jpg" alt="Tumor Growth" loading="lazy"><span>Tumor Growth</span></a>
@@ -227,10 +224,9 @@
 <a class="w" href="/boiling-point-simulator/"><img src="/thumbs/boiling.jpg" alt="Boiling Point &amp; Pressure" loading="lazy"><span>Boiling Point &amp; Pressure</span></a>
 <a class="w" href="/co2-simulator/"><img src="/thumbs/co2.jpg" alt="CO&#8322; Investigation" loading="lazy"><span>CO&#8322; Investigation</span></a>
 <a class="w" href="/uv-latitude-simulator/"><img src="/thumbs/uv.jpg" alt="UV &amp; Latitude" loading="lazy"><span>UV &amp; Latitude</span></a>
-<a class="w" href="/p53-simulator/"><img src="/thumbs/p53.jpg" alt="Protein Synthesis" loading="lazy"><span>Protein Synthesis</span></a>
 <a class="w" href="/lung-balloon-simulator/"><img src="/thumbs/lung.jpg" alt="Balloon Lung Model" loading="lazy"><span>Balloon Lung Model</span></a>
     </div>
-    <button class="reveal-btn" id="reveal-btn" aria-expanded="false" aria-controls="wall">Show all 15 labs</button>
+    <button class="reveal-btn" id="reveal-btn" aria-expanded="false" aria-controls="wall">Show all 13 labs</button>
   </section>
 
   <section class="sec" id="subjects" aria-labelledby="sub-h">
@@ -259,9 +255,9 @@
     </div>
 
     <div class="sc sc-life">
-      <div class="sc-head"><h3>Life Science</h3><span>4 labs</span></div>
+      <div class="sc-head"><h3>Life Science</h3><span>2 labs</span></div>
       <p>Cells, genes, and the body.</p>
-      <div class="sc-thumbs"><img src="/thumbs/p53.jpg" alt="" loading="lazy"><img src="/thumbs/yeast.jpg" alt="" loading="lazy"><img src="/thumbs/tumor.jpg" alt="" loading="lazy"></div>
+      <div class="sc-thumbs"><img src="/thumbs/tumor.jpg" alt="" loading="lazy"><img src="/thumbs/lung.jpg" alt="" loading="lazy"></div>
       <button class="sc-open" data-target="m-life">See Life Science labs &rarr;</button>
     </div>
     </div>
@@ -282,7 +278,7 @@
   document.addEventListener('keydown',function(e){if(e.key==='Escape')closeAll();});
   document.querySelectorAll(".sc-open,.hp").forEach(function(s){s.addEventListener('click',function(e){e.stopPropagation();var id=s.dataset.target,b=document.querySelector('[aria-controls="'+id+'"]');window.scrollTo({top:0,behavior:'smooth'});closeAll(b);b.setAttribute('aria-expanded','true');document.getElementById(id).hidden=false;b.focus({preventScroll:true});});});
   var r=document.getElementById('reveal'),rb=document.getElementById('reveal-btn');
-  rb.addEventListener('click',function(){var o=r.classList.toggle('open');rb.setAttribute('aria-expanded',String(o));rb.textContent=o?'Show fewer':'Show all 15 labs';});
+  rb.addEventListener('click',function(){var o=r.classList.toggle('open');rb.setAttribute('aria-expanded',String(o));rb.textContent=o?'Show fewer':'Show all 13 labs';});
 </script>
 </body>
 </html>
