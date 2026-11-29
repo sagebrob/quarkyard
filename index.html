@@ -164,7 +164,8 @@
           <ul><li><a href="/p53-simulator/"><span class="mt">Protein Synthesis</span><span class="md">Transcribe and translate a DNA strand; the simulator checks your work.</span></a></li>
 <li><a href="/yeast-uv-simulator/"><span class="mt">Yeast &amp; UV</span><span class="md">Plate yeast, test sunscreen, and count the colonies.</span></a></li>
 <li><a href="/tumor-growth-simulator/"><span class="mt">Tumor Growth</span><span class="md">Grow benign and malignant tumors side by side.</span></a></li>
-<li><a href="/lung-balloon-simulator/"><span class="mt">Balloon Lung Model</span><span class="md">Compare breathing in healthy lungs and lungs with a tumor.</span></a></li></ul>
+<li><a href="/lung-balloon-simulator/"><span class="mt">Balloon Lung Model</span><span class="md">Compare breathing in healthy lungs and lungs with a tumor.</span></a></li>
+<li><a href="/fragmentation-simulator/"><span class="mt">Habitat Fragmentation</span><span class="md">Split a panther population into patches and track its alleles.</span></a></li></ul>
         </div>
       </li>
     </ul>
@@ -229,8 +230,9 @@
 <a class="w" href="/uv-latitude-simulator/"><img src="/thumbs/uv.jpg" alt="UV &amp; Latitude" loading="lazy"><span>UV &amp; Latitude</span></a>
 <a class="w" href="/p53-simulator/"><img src="/thumbs/p53.jpg" alt="Protein Synthesis" loading="lazy"><span>Protein Synthesis</span></a>
 <a class="w" href="/lung-balloon-simulator/"><img src="/thumbs/lung.jpg" alt="Balloon Lung Model" loading="lazy"><span>Balloon Lung Model</span></a>
+<a class="w" href="/fragmentation-simulator/"><img src="/thumbs/fragmentation.jpg" alt="Habitat Fragmentation" loading="lazy"><span>Habitat Fragmentation</span></a>
     </div>
-    <button class="reveal-btn" id="reveal-btn" aria-expanded="false" aria-controls="wall">Show all 15 labs</button>
+    <button class="reveal-btn" id="reveal-btn" aria-expanded="false" aria-controls="wall">Show all 16 labs</button>
   </section>
 
   <section class="sec" id="subjects" aria-labelledby="sub-h">
@@ -259,7 +261,7 @@
     </div>
 
     <div class="sc sc-life">
-      <div class="sc-head"><h3>Life Science</h3><span>4 labs</span></div>
+      <div class="sc-head"><h3>Life Science</h3><span>5 labs</span></div>
       <p>Cells, genes, and the body.</p>
       <div class="sc-thumbs"><img src="/thumbs/p53.jpg" alt="" loading="lazy"><img src="/thumbs/yeast.jpg" alt="" loading="lazy"><img src="/thumbs/tumor.jpg" alt="" loading="lazy"></div>
       <button class="sc-open" data-target="m-life">See Life Science labs &rarr;</button>
@@ -282,7 +284,7 @@
   document.addEventListener('keydown',function(e){if(e.key==='Escape')closeAll();});
   document.querySelectorAll(".sc-open,.hp").forEach(function(s){s.addEventListener('click',function(e){e.stopPropagation();var id=s.dataset.target,b=document.querySelector('[aria-controls="'+id+'"]');window.scrollTo({top:0,behavior:'smooth'});closeAll(b);b.setAttribute('aria-expanded','true');document.getElementById(id).hidden=false;b.focus({preventScroll:true});});});
   var r=document.getElementById('reveal'),rb=document.getElementById('reveal-btn');
-  rb.addEventListener('click',function(){var o=r.classList.toggle('open');rb.setAttribute('aria-expanded',String(o));rb.textContent=o?'Show fewer':'Show all 15 labs';});
+  rb.addEventListener('click',function(){var o=r.classList.toggle('open');rb.setAttribute('aria-expanded',String(o));rb.textContent=o?'Show fewer':'Show all 16 labs';});
 </script>
 </body>
 </html>
