@@ -1,0 +1,996 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<link rel="icon" href="/favicon.ico" sizes="48x48">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<meta name="description" content="Live one day as the person you want to be, see the carbon cost of every choice over a year, then vote on 10 real climate policies and see what it all adds up to. English and Spanish.">
+<title>Carbon Choices: One Day, One Year</title>
+<style>
+:root{
+  --ink:#1d2a33; --muted:#5b6b76; --line:#d9e1e6; --bg:#f4f7f8; --card:#fff;
+  --day:#1f6fb2; --dayBg:#e8f1fa; --big:#c2541b; --bigBg:#fdeee4;
+  --pick:#0f8a7e; --food:#3c8d2f; --move:#1f6fb2; --home:#d98c1a; --stuff:#7b4fb3; --travel:#c23b3b; --shared:#8a98a3;
+  --vote:#4b3878; --voteBg:#f3f0fa;
+}
+*{box-sizing:border-box}
+body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;color:var(--ink);background:var(--bg);line-height:1.4}
+header{background:#14323f;color:#fff;padding:10px 16px;display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:5}
+header h1{font-size:1.15rem;margin:0;font-weight:700}
+.backlink{color:#fff;text-decoration:none;font-size:.85rem;border:1px solid #ffffff80;border-radius:99px;padding:4px 10px;margin-right:10px;white-space:nowrap}
+.backlink:hover{background:#ffffff22}
+.hleft{display:flex;align-items:center;flex-wrap:wrap;gap:6px}
+.langs button{background:transparent;color:#fff;border:1px solid #ffffff80;padding:5px 10px;border-radius:6px;cursor:pointer;font-size:.85rem}
+.langs button.on{background:#fff;color:#14323f;font-weight:700}
+main{max-width:980px;margin:0 auto;padding:16px}
+.es{display:block;font-style:italic;color:#6f7e88;font-size:.92em}
+header .es,.on .es,.btn .es,.tag .es{color:inherit;opacity:.85}
+h2{margin:.2em 0 .4em;font-size:1.45rem}
+h3{margin:.8em 0 .4em}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px;margin-bottom:14px}
+.grid{display:grid;gap:10px;grid-template-columns:repeat(auto-fill,minmax(210px,1fr))}
+.char{display:flex;flex-direction:column;justify-content:flex-start;border:2px solid var(--line);border-radius:12px;padding:12px;background:#fff;cursor:pointer;text-align:left;font:inherit;color:inherit}
+.char:hover:not(:disabled){border-color:#9fb3bf}
+.char.on{border-color:var(--pick);background:#e9f6f4}
+.char:disabled{cursor:not-allowed;background:#f1f3f4;color:#7d8a92}
+.char .em{font-size:2rem}
+.char b{font-size:1.1rem}
+.quote{font-size:.95rem;margin-top:6px}
+.facts{font-size:.85rem;color:var(--muted);margin-top:6px}
+.btn{background:var(--pick);color:#fff;border:0;border-radius:10px;padding:12px 20px;font-size:1rem;font-weight:700;cursor:pointer}
+.btn:disabled{background:#a9b6bd;cursor:not-allowed}
+.btn.ghost{background:#fff;color:var(--ink);border:1px solid var(--line)}
+.btn.votebtn{background:var(--vote)}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.spacer{flex:1}
+.incrow{display:flex;gap:8px;flex-wrap:wrap}
+.inc{border:2px solid var(--line);background:#fff;border-radius:10px;padding:8px 12px;cursor:pointer;font:inherit;color:inherit;text-align:left}
+.inc.on{border-color:var(--pick);background:#e9f6f4}
+.inc b{font-size:1.1rem}
+.topbar{display:grid;grid-template-columns:1fr auto;gap:12px;align-items:start}
+.progress{display:flex;gap:3px;margin:4px 0 12px}
+.progress span{flex:1;height:8px;border-radius:4px;background:#d5dde2}
+.progress span.done{background:#7fb8b1}
+.progress span.cur{background:var(--pick)}
+.progress span.bigdot.done{background:#e3a17b}
+.progress span.bigdot.cur{background:var(--big)}
+.tag{display:inline-block;font-size:.78rem;font-weight:700;letter-spacing:.03em;padding:3px 9px;border-radius:20px;text-transform:uppercase}
+.tag.day{background:var(--dayBg);color:var(--day)}
+.tag.big{background:var(--big);color:#fff;font-size:.9rem;padding:5px 12px}
+.scene.bigscene{border:3px solid var(--big);box-shadow:0 0 0 4px var(--bigBg)}
+.time{color:var(--muted);font-weight:600}
+.prompt{font-size:1.05rem}
+.opts{display:grid;gap:8px;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));margin-top:10px}
+.opt{border:2px solid var(--line);background:#fff;border-radius:10px;padding:10px 12px;cursor:pointer;text-align:left;font:inherit;color:inherit;position:relative}
+.opt:hover:not(:disabled){border-color:#9fb3bf}
+.opt.on{border-color:var(--pick);background:#e9f6f4}
+.opt:disabled{cursor:not-allowed;background:#f1f3f4;color:#7d8a92}
+.opt .d{font-size:.85rem;color:var(--muted);margin-top:2px}
+.chips{margin-top:6px;display:flex;gap:6px;flex-wrap:wrap}
+.chip{font-size:.75rem;background:#eef2f4;border-radius:12px;padding:2px 8px;color:#41525d}
+.chip.lock{background:#fff1d6;color:#8a5a00}
+.who{font-size:.85rem;background:#f3f0fa;color:#4b3878;border-radius:8px;padding:5px 9px;display:inline-block;margin-top:6px}
+.bars{margin-top:8px}
+.bar{display:grid;grid-template-columns:minmax(120px,38%) 1fr;gap:8px;align-items:center;margin:5px 0;font-size:.88rem}
+.bar .lab{text-align:right;line-height:1.15}
+.bar .track{background:#eef2f4;border-radius:6px;height:26px;position:relative}
+.bar .fill{height:100%;border-radius:6px;background:#a9b9c3;min-width:3px}
+.bar.on .fill{background:var(--pick)}
+.bar.on .lab{font-weight:800}
+.bar.locked .fill{background:repeating-linear-gradient(45deg,#d6dde1,#d6dde1 5px,#eef2f4 5px,#eef2f4 10px)}
+.bar .val{position:absolute;left:6px;top:3px;font-weight:700;white-space:nowrap;text-shadow:0 0 3px #fff,0 0 3px #fff}
+.result{margin-top:14px;border-top:1px dashed var(--line);padding-top:12px}
+.bignum{font-size:1.6rem;font-weight:800}
+.equiv{color:var(--muted)}
+.fact{background:#f2f7ee;border-left:4px solid var(--food);padding:10px 12px;border-radius:6px;margin-top:10px;font-size:.92rem}
+.side{min-width:220px;max-width:260px}
+.meter{background:#fff;border:1px solid var(--line);border-radius:10px;padding:10px 12px;font-size:.88rem}
+.meter .n{font-size:1.3rem;font-weight:800}
+.miniscale{height:10px;background:#eef2f4;border-radius:5px;position:relative;margin:8px 0 18px}
+.miniscale .f{height:100%;background:var(--pick);border-radius:5px}
+.miniscale .mk{position:absolute;top:-4px;width:2px;height:18px;background:#14323f}
+.miniscale .mk i{position:absolute;top:18px;left:-20px;font-style:normal;font-size:.68rem;white-space:nowrap;color:var(--muted)}
+.goalbox{background:var(--voteBg);border-radius:8px;padding:8px;margin-top:8px;font-size:.82rem;color:#3d2f63}
+.stack{display:flex;height:34px;border-radius:8px;overflow:hidden;background:#eef2f4}
+.stack div{height:100%}
+.legend{display:flex;flex-wrap:wrap;gap:10px;font-size:.85rem;margin-top:6px}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:4px;vertical-align:-1px}
+table{border-collapse:collapse;width:100%;font-size:.92rem}
+td,th{border:1px solid var(--line);padding:6px 8px;text-align:left;vertical-align:top}
+th{background:#f0f4f6}
+td.num{text-align:right;font-weight:700;white-space:nowrap}
+.ws{border:3px solid #14323f;border-radius:10px;padding:12px}
+.ws h3{margin-top:0}
+select{font:inherit;padding:5px;border-radius:6px;border:1px solid var(--line);max-width:100%}
+.lever{display:flex;justify-content:space-between;gap:10px;border-bottom:1px solid var(--line);padding:6px 0}
+.lever:last-child{border-bottom:0}
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.src li{margin-bottom:6px;font-size:.88rem}
+.note{font-size:.85rem;color:var(--muted)}
+.cmp .bar .lab{font-weight:600}
+.valcheck{border:3px solid var(--vote);background:var(--voteBg)}
+/* voting */
+.partbanner{background:var(--vote);color:#fff;border-radius:12px;padding:16px;margin-bottom:14px}
+.partbanner h2{margin:0}
+.partbanner .es{color:#fff;opacity:.85}
+.pol{border:1px solid var(--line);border-left:6px solid var(--vote);border-radius:12px;padding:14px;margin-bottom:12px;background:#fff}
+.pol.done{border-left-color:var(--pick)}
+.pol h3{margin:0 0 6px}
+.pol .lbl{font-weight:700;font-size:.82rem;text-transform:uppercase;letter-spacing:.03em;color:var(--muted);margin-top:8px}
+.pc{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:8px}
+.pc div{border-radius:8px;padding:8px 10px;font-size:.9rem}
+.pc .pro{background:#eef7ee}
+.pc .con{background:#fbf0ec}
+.scale{display:flex;gap:4px;align-items:center;margin-top:8px;flex-wrap:wrap}
+.scale span.s{width:30px;height:14px;border-radius:3px;background:#e3e8eb}
+.scale span.s.f{background:var(--vote)}
+.scale b{margin-left:6px}
+.stances{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:6px;margin-top:10px}
+.stance{border:2px solid var(--line);background:#fff;border-radius:8px;padding:8px;cursor:pointer;font:inherit;color:inherit;text-align:left;font-size:.9rem}
+.stance.on{border-color:var(--vote);background:var(--voteBg);font-weight:700}
+.likert{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;margin-top:6px}
+.likert button{border:2px solid var(--line);background:#fff;border-radius:8px;padding:6px 4px;cursor:pointer;font:inherit;font-size:.8rem;color:inherit}
+.likert button.on{border-color:var(--vote);background:var(--voteBg);font-weight:700}
+.q{border-bottom:1px solid var(--line);padding:10px 0}
+.q:last-child{border-bottom:0}
+.cand{display:flex;flex-direction:column;justify-content:flex-start;border:2px solid var(--line);border-radius:12px;padding:12px;background:#fff;cursor:pointer;font:inherit;color:inherit;text-align:left}
+.cand.on{border-color:var(--vote);background:var(--voteBg)}
+.cand ul{margin:6px 0 0 18px;padding:0;font-size:.88rem}
+.impact{font-size:1.3rem;font-weight:800}
+.bigbar{height:26px;background:#eef2f4;border-radius:6px;position:relative;margin:6px 0}
+.bigbar .f{height:100%;border-radius:6px;background:#b9a9e6}
+.bigbar .v{position:absolute;left:8px;top:3px;font-weight:700;text-shadow:0 0 3px #fff}
+@media (max-width:720px){.topbar{grid-template-columns:1fr}.side{max-width:none}.cols,.pc{grid-template-columns:1fr}.bar{grid-template-columns:42% 1fr}.likert{grid-template-columns:1fr 1fr}}
+</style>
+</head>
+<body>
+<header>
+  <div class="hleft"><a class="backlink" href="/">&larr; All simulators</a><h1 id="ttl"></h1></div>
+  <div class="langs">
+    <button data-l="en">English</button><button data-l="es">Español</button><button data-l="both">EN + ES</button>
+  </div>
+</header>
+<main id="app"></main>
+
+<script>
+/* ============ LANGUAGE ============ */
+const S = { lang:'en', val:null, income:null, home:null, grid:0.435, picks:{}, step:0, screen:'start', stance:{}, agree:{}, vote:null };
+const L = (en, es) => ({en, es});
+function t(o){ if(o==null) return ''; if(typeof o==='string') return o;
+  if(S.lang==='en') return o.en; if(S.lang==='es') return o.es;
+  return o.en + '<span class="es">' + o.es + '</span>'; }
+function tp(o){ if(typeof o==='string') return o; if(S.lang==='en') return o.en; if(S.lang==='es') return o.es; return o.en + ' / ' + o.es; }
+
+/* ============ NUMBERS ============ */
+const GAS_CAR = 0.40;      // kg CO2 per mile, EPA typical passenger vehicle
+const BUS = 0.17;          // kg CO2e per passenger-mile (OWID: 105 g/km)
+const BIKE = 0.05;         // kg CO2e per mile (food energy, OWID 16-50 g/km)
+const IC_BUS = 0.068;      // intercity bus, 0.15 lb per passenger-mile
+const TRAIN = 0.177;       // US intercity rail, 177 g per passenger-mile
+const FLY = 0.24;          // kg CO2e per passenger-mile, incl. high-altitude effects
+const SHARED = 3.0;        // rough estimate: shared services/infrastructure each person in the US carries
+const US_AVG = 17.5, WORLD_AVG = 6.6, PATH_15 = 1.1;
+const US_POP = 340e6;      // approx. US population
+
+const INC = [null,
+  {sym:'$',    lab:L('Under $30,000 a year','Menos de $30,000 al año')},
+  {sym:'$$',   lab:L('$30,000 – $60,000 a year','$30,000 – $60,000 al año')},
+  {sym:'$$$',  lab:L('$60,000 – $120,000 a year','$60,000 – $120,000 al año')},
+  {sym:'$$$$', lab:L('Over $120,000 a year','Más de $120,000 al año')}
+];
+
+/* ============ WHO DO YOU WANT TO BE? (values, not situation) ============ */
+const VALUES = [
+ {id:'live', em:'🌱', name:L('Live my values','Vivir mis valores'),
+  feel:L('How I feel about climate change: I want to feel like I\'m making a difference.','Cómo me siento sobre el cambio climático: quiero sentir que estoy haciendo una diferencia.'),
+  quote:L('"I want my choices to match what I believe about climate change, even when it costs me time, money, or comfort."',
+          '"Quiero que mis decisiones vayan de acuerdo con lo que creo sobre el cambio climático, aunque me cueste tiempo, dinero o comodidad."'),
+  goal:L(`Goal: get below the world average (${WORLD_AVG} t a year)`,`Meta: quedar debajo del promedio mundial (${WORLD_AVG} t al año)`), target:WORLD_AVG},
+ {id:'doable', em:'⚖️', name:L('Do what I can','Hacer lo que pueda'),
+  feel:L('How I feel about climate change: I feel a little helpless, but I want to do what I can.','Cómo me siento sobre el cambio climático: me siento un poco impotente, pero quiero hacer lo que pueda.'),
+  quote:L('"I care about climate change, but I have limits. I\'ll pick the low-carbon choice when it fits my budget and my day."',
+          '"Me importa el cambio climático, pero tengo límites. Voy a escoger la opción con menos carbono cuando quepa en mi presupuesto y en mi día."'),
+  goal:L(`Goal: get below the US average (${US_AVG} t a year)`,`Meta: quedar debajo del promedio de EE.UU. (${US_AVG} t al año)`), target:US_AVG},
+ {id:'big', em:'💎', name:L('Live big','Vivir en grande'),
+  feel:L('How I feel about climate change: my own life feels like the most important thing. Climate change feels far away.','Cómo me siento sobre el cambio climático: mi propia vida se siente como lo más importante. El cambio climático se siente lejos.'),
+  quote:L('"I want to earn as much as I can and enjoy it: travel, nice things, comfort. I only get one life."',
+          '"Quiero ganar todo lo que pueda y disfrutarlo: viajes, cosas bonitas, comodidad. Solo tengo una vida."'),
+  goal:L('Goal: enjoy what you earn. See what a big life costs in carbon.','Meta: disfrutar lo que ganas. Ve cuánto carbono cuesta una vida en grande.'), target:null},
+ {id:'family', em:'🤝', name:L('Take care of my people','Cuidar a los míos'),
+  feel:L('How I feel about climate change: it worries me for my kids and grandkids, but my family needs money and comfort today. I feel pulled both ways.','Cómo me siento sobre el cambio climático: me preocupa por mis hijos y nietos, pero mi familia necesita dinero y comodidad hoy. Me siento jalado para los dos lados.'),
+  quote:L('"It\'s not about me. I want my family to have a good life now, and I want the world to still be good when my grandkids grow up. Sometimes those two pull in different directions."',
+          '"No se trata de mí. Quiero que mi familia tenga una buena vida ahora, y quiero que el mundo siga siendo bueno cuando mis nietos crezcan. A veces esas dos cosas jalan para lados distintos."'),
+  goal:L('Goal: balance what your family needs today with the world your grandkids will grow up in.','Meta: equilibrar lo que tu familia necesita hoy con el mundo en que crecerán tus nietos.'), target:null}
+];
+const VAL = () => VALUES.find(v => v.id === S.val);
+
+/* ============ FUTURE HOME (a choice, not a starting point) ============ */
+const HOMES = [
+ {id:'city', em:'🏙️', inc:1, hh:2, home:'apt', size:1, own:false, oneWay:4, otherMi:3000,
+  name:L('City apartment','Apartamento en la ciudad'),
+  blurb:L('Small apartment near work, stores, and the train. Share it with one person.','Apartamento pequeño cerca del trabajo, tiendas y el tren. Lo compartes con una persona.'),
+  facts:L('Rent · 2 people · work 4 mi away','Renta · 2 personas · trabajo a 4 mi')},
+ {id:'shared', em:'🏘️', inc:1, hh:4, home:'house', size:1, own:false, oneWay:12, otherMi:6000,
+  name:L('Shared house','Casa compartida'),
+  blurb:L('A house in the suburbs shared with family or roommates.','Una casa en las afueras compartida con familia o compañeros.'),
+  facts:L('Rent · 4 people · work 12 mi away','Renta · 4 personas · trabajo a 12 mi')},
+ {id:'suburb', em:'🏡', inc:3, hh:3, home:'house', size:1, own:true, oneWay:20, otherMi:8000,
+  name:L('Your own house','Tu propia casa'),
+  blurb:L('Buy a house with a yard in a newer suburb. More space, more driving.','Comprar una casa con jardín en unas afueras nuevas. Más espacio, más manejar.'),
+  facts:L('Own · 3 people · work 20 mi away','Propia · 3 personas · trabajo a 20 mi')},
+ {id:'mountain', em:'🏔️', inc:4, hh:2, home:'house', size:1.8, own:true, oneWay:35, otherMi:12000,
+  name:L('Big mountain house','Casa grande en las montañas'),
+  blurb:L('A large house in the foothills with a view. Long drive to the city.','Una casa grande en las faldas de las montañas con vista. Viaje largo a la ciudad.'),
+  facts:L('Own · 2 people · big house · work 35 mi away','Propia · 2 personas · casa grande · trabajo a 35 mi')}
+];
+const CH = () => HOMES.find(h => h.id === S.home);
+
+const CATS = {
+  food:  {c:'var(--food)',  lab:L('Food & drinks','Comida y bebidas')},
+  move:  {c:'var(--move)',  lab:L('Getting around','Transporte')},
+  home:  {c:'var(--home)',  lab:L('Home energy','Energía en casa')},
+  stuff: {c:'var(--stuff)', lab:L('Stuff you buy','Cosas que compras')},
+  travel:{c:'var(--travel)',lab:L('Trips','Viajes')},
+  shared:{c:'var(--shared)',lab:L('Shared (roads, schools, hospitals…)','Compartido (calles, escuelas, hospitales…)')}
+};
+
+function ctx(){
+  const ch = CH();
+  const c = { G:S.grid, ch, R:2*ch.oneWay, H:(ch.home==='house'?1:0.45)*ch.size/ch.hh,
+    kwh:(ch.home==='house'?8500:5500)*ch.size/ch.hh, veh:S.picks.vehicle||'gas' };
+  c.vf = {truck:.523, gas:GAS_CAR, hybrid:.178, ev:.30*c.G, lux:.55, none:null}[c.veh];
+  c.carF = c.vf==null ? GAS_CAR : c.vf;
+  const dsc = SCENES.find(s=>s.id==='dinner'); const dp = dsc.opts.find(o=>o.id===S.picks.dinner);
+  c.dinner = dp ? dp.v(c) : 1.5;
+  return c;
+}
+
+const COST = { save:L('💵 Saves money','💵 Ahorra dinero'), same:L('⚖️ About the same cost','⚖️ Costo parecido'), more:L('💸 Costs more','💸 Cuesta más') };
+const WHO = { you:L('👤 Who decides: you','👤 ¿Quién decide? Tú'), house:L('🏠 Who decides: your household','🏠 ¿Quién decide? Tu hogar'),
+  landlord:L('🔑 Who decides: usually your landlord (pick what you would choose)','🔑 ¿Quién decide? Normalmente el dueño (escoge lo que tú escogerías)') };
+
+/* ============ SCENES ============ */
+const SCENES = [
+ {id:'heat', kind:'big', cat:'home', time:'6:30 AM', icon:'🔥',
+  title:L('How is your home heated?','¿Cómo se calienta tu casa?'),
+  prompt:c=>L(`It's a cold November morning in Colorado. Your ${c.ch.home==='house'?(c.ch.size>1?'big house':'house'):'apartment'} needs heat all winter. ${c.ch.hh>1?`${c.ch.hh} people share it, so your share is 1/${c.ch.hh}.`:'You live alone, so all of it is yours.'}`,
+             `Es una mañana fría de noviembre en Colorado. Tu ${c.ch.home==='house'?(c.ch.size>1?'casa grande':'casa'):'apartamento'} necesita calefacción todo el invierno. ${c.ch.hh>1?`${c.ch.hh} personas la comparten, así que tu parte es 1/${c.ch.hh}.`:'Vives solo, así que todo es tuyo.'}`),
+  who:c=>c.ch.own?'house':'landlord',
+  opts:[
+   {id:'old', inc:1, cost:'more', label:L('Old gas furnace, drafty windows','Calentador de gas viejo, ventanas con aire'), desc:L('Common in older rentals','Común en rentas viejas'), v:c=>4.4*c.H},
+   {id:'gas', inc:1, cost:'same', label:L('Gas furnace (most Colorado homes)','Calentador de gas (la mayoría en Colorado)'), v:c=>3.2*c.H},
+   {id:'gaslow', inc:1, cost:'save', label:L('Gas furnace + turn it down at night','Calentador de gas + bajarlo de noche'), v:c=>2.9*c.H},
+   {id:'base', inc:1, cost:'more', label:L('Electric baseboard heaters','Calentadores eléctricos de zócalo'), v:c=>15.8*c.G*c.H},
+   {id:'hp', inc:3, cost:'same', label:L('Heat pump','Bomba de calor'), desc:L('Uses electricity to move heat inside','Usa electricidad para mover calor hacia adentro'), v:c=>5.85*c.G*c.H},
+   {id:'hplow', inc:3, cost:'save', label:L('Heat pump + turn it down at night','Bomba de calor + bajarla de noche'), v:c=>5.27*c.G*c.H}
+  ],
+  fact:L('Natural gas is mostly methane: CH₄ + 2O₂ → CO₂ + 2H₂O. Electric baseboard heat turns 1 unit of electricity into 1 unit of heat. A heat pump moves heat from the outside air into the house, so 1 unit of electricity can deliver about 2–4 units of heat. How much carbon it causes depends on how the electricity is made — try the "cleaner grid" switch at the end.',
+         'El gas natural es casi todo metano: CH₄ + 2O₂ → CO₂ + 2H₂O. La calefacción eléctrica de zócalo convierte 1 unidad de electricidad en 1 unidad de calor. Una bomba de calor mueve calor del aire de afuera hacia adentro, así que 1 unidad de electricidad puede dar unas 2–4 unidades de calor. Cuánto carbono causa depende de cómo se produce la electricidad — prueba el botón de "red más limpia" al final.')},
+
+ {id:'shower', kind:'day', cat:'home', time:'6:45 AM', icon:'🚿', times:365,
+  title:L('Shower','Ducha'), prompt:c=>L('Time to get ready. Your water heater burns natural gas.','Hora de alistarte. Tu calentador de agua quema gas natural.'),
+  opts:[
+   {id:'s5', inc:1, cost:'save', label:L('5-minute shower','Ducha de 5 minutos'), v:c=>0.45},
+   {id:'s10', inc:1, cost:'same', label:L('10-minute shower','Ducha de 10 minutos'), v:c=>0.9},
+   {id:'s20', inc:1, cost:'more', label:L('20-minute hot shower','Ducha caliente de 20 minutos'), v:c=>1.8}
+  ],
+  fact:L('Most of a shower\'s carbon comes from heating the water, not the water itself. A 10-minute shower uses about 20 gallons of hot water.',
+         'Casi todo el carbono de una ducha viene de calentar el agua, no del agua misma. Una ducha de 10 minutos usa unos 20 galones de agua caliente.')},
+
+ {id:'breakfast', kind:'day', cat:'food', time:'7:00 AM', icon:'🍳', times:365,
+  title:L('Breakfast','Desayuno'), prompt:c=>L('What do you eat for breakfast?','¿Qué desayunas?'),
+  opts:[
+   {id:'oat', inc:1, cost:'save', label:L('Oatmeal + banana','Avena + plátano'), v:c=>0.22},
+   {id:'eggs', inc:1, cost:'same', label:L('2 eggs + toast','2 huevos + pan tostado'), v:c=>0.52},
+   {id:'cereal', inc:1, cost:'same', label:L('Cereal with cow\'s milk','Cereal con leche de vaca'), v:c=>0.85},
+   {id:'bacon', inc:1, cost:'same', label:L('Bacon + eggs','Tocino + huevos'), v:c=>1.09},
+   {id:'drive', inc:1, cost:'more', label:L('Sausage-egg-cheese sandwich from a drive-thru','Sándwich de salchicha, huevo y queso del autoservicio'), v:c=>1.44}
+  ],
+  fact:L('Animal foods usually have a bigger footprint than plant foods. Animals eat many pounds of feed to make one pound of meat, milk, or eggs, and that feed has to be grown.',
+         'Los alimentos de animales casi siempre tienen una huella más grande que los de plantas. Los animales comen muchas libras de alimento para producir una libra de carne, leche o huevos, y ese alimento hay que cultivarlo.')},
+
+ {id:'vehicle', kind:'big', cat:'move', time:'7:20 AM', icon:'🚗',
+  title:L('What does your household drive?','¿Qué maneja tu hogar?'),
+  prompt:c=>L(`Not counting work, you travel about ${c.ch.otherMi.toLocaleString()} miles a year — errands, family, weekends.`,
+              `Sin contar el trabajo, viajas unas ${c.ch.otherMi.toLocaleString()} millas al año — mandados, familia, fines de semana.`),
+  who:c=>'house',
+  opts:[
+   {id:'none', inc:1, cost:'save', label:L('No car: bus, bike, rides from friends','Sin carro: autobús, bici, aventones'), v:c=>c.ch.otherMi*0.10/1000},
+   {id:'gas', inc:1, cost:'same', label:L('Used gas car (~22 mpg)','Carro de gasolina usado (~22 mpg)'), v:c=>c.ch.otherMi*GAS_CAR/1000},
+   {id:'truck', inc:2, cost:'more', label:L('Pickup truck or big SUV (~17 mpg)','Troca o SUV grande (~17 mpg)'), v:c=>c.ch.otherMi*.523/1000},
+   {id:'hybrid', inc:2, cost:'save', label:L('Hybrid car (~50 mpg)','Carro híbrido (~50 mpg)'), v:c=>c.ch.otherMi*.178/1000},
+   {id:'ev', inc:3, cost:'save', label:L('Electric car (EV)','Carro eléctrico'), desc:L('Charged on the Colorado grid','Cargado con la red eléctrica de Colorado'), v:c=>c.ch.otherMi*.30*c.G/1000},
+   {id:'lux', inc:4, cost:'more', label:L('Big luxury SUV + a second car, driving a lot more','SUV de lujo + un segundo carro, manejando mucho más'), v:c=>c.ch.otherMi*1.6*.55/1000}
+  ],
+  fact:L('Burning 1 gallon of gasoline makes about 8.9 kg (almost 20 lb) of CO₂ — more than the gallon of gas weighs! Most of that mass comes from oxygen in the air joining with the carbon. Making an EV battery adds carbon at the start, but driving on electricity usually makes up for it over time.',
+         'Quemar 1 galón de gasolina produce unos 8.9 kg (casi 20 lb) de CO₂ — ¡más de lo que pesa el galón de gasolina! Casi toda esa masa viene del oxígeno del aire que se une con el carbono. Fabricar la batería de un carro eléctrico agrega carbono al principio, pero manejar con electricidad normalmente lo compensa con el tiempo.')},
+
+ {id:'commute', kind:'day', cat:'move', time:'7:30 AM', icon:'🚌', times:250,
+  title:L('Getting to work','Ir al trabajo'),
+  prompt:c=>L(`Work is ${c.ch.oneWay} miles away (${c.R} miles round trip). You go about 250 days a year.`,
+              `El trabajo está a ${c.ch.oneWay} millas (${c.R} millas ida y vuelta). Vas unos 250 días al año.`),
+  opts:[
+   {id:'alone', inc:1, cost:'more', label:c=> c.vf==null ? L('Rideshare (Uber/Lyft) by yourself','Uber/Lyft tú solo') : L('Drive alone in your vehicle','Manejar solo en tu vehículo'),
+     v:c=> c.vf==null ? c.R*GAS_CAR*1.5 : c.R*c.vf, desc:c=> c.vf==null ? L('Driver also drives empty to get you','El chofer también maneja vacío para recogerte') : null},
+   {id:'carpool', inc:1, cost:'save', label:L('Carpool with 2 coworkers','Compartir carro con 2 compañeros'), v:c=>c.R*c.carF/3},
+   {id:'bus', inc:1, cost:'save', label:L('Bus or light rail','Autobús o tren ligero'), desc:c=> c.ch.oneWay>25 ? L('Few buses run this far out','Pocos autobuses llegan tan lejos') : null, v:c=>c.R*BUS},
+   {id:'bike', inc:1, cost:'save', label:L('Bike or walk','Bici o caminar'), desc:c=> c.ch.oneWay>10 ? L('That is a long ride!','¡Es un viaje largo!') : null, v:c=>c.R*BIKE}
+  ],
+  fact:L('A bus burns more fuel than a car, but it carries many people, so each rider\'s share is smaller. Biking still has a tiny footprint — the food your body burns for energy.',
+         'Un autobús quema más combustible que un carro, pero lleva a muchas personas, así que la parte de cada pasajero es más pequeña. Andar en bici todavía tiene una huella pequeñita — la comida que tu cuerpo quema como energía.')},
+
+ {id:'drink', kind:'day', cat:'food', time:'10:00 AM', icon:'🥤', times:365,
+  title:L('Break-time drink','Bebida del descanso'), prompt:c=>L('You get a break. What do you drink?','Tienes un descanso. ¿Qué tomas?'),
+  opts:[
+   {id:'tap', inc:1, cost:'save', label:L('Tap water in a reusable bottle','Agua de la llave en botella reusable'), v:c=>0.003},
+   {id:'bottle', inc:1, cost:'same', label:L('Bottled water','Agua embotellada'), v:c=>0.08},
+   {id:'soda', inc:1, cost:'same', label:L('Can of soda','Lata de refresco'), v:c=>0.17},
+   {id:'coffee', inc:1, cost:'same', label:L('Black coffee','Café negro'), v:c=>0.30},
+   {id:'oatlatte', inc:2, cost:'more', label:L('Large oat-milk latte','Latte grande con leche de avena'), v:c=>0.57},
+   {id:'latte', inc:2, cost:'more', label:L('Large latte with cow\'s milk','Latte grande con leche de vaca'), v:c=>1.25}
+  ],
+  fact:L('Coffee beans have a surprisingly large footprint per kilogram, but one cup uses only a few grams. In a latte, most of the carbon comes from the milk.',
+         'Los granos de café tienen una huella sorprendentemente grande por kilogramo, pero una taza usa solo unos gramos. En un latte, casi todo el carbono viene de la leche.')},
+
+ {id:'lunch', kind:'day', cat:'food', time:'12:00 PM', icon:'🍔', times:365,
+  title:L('Lunch','Almuerzo'), prompt:c=>L('Lunch break. What are you eating?','Hora del almuerzo. ¿Qué vas a comer?'),
+  opts:[
+   {id:'pbj', inc:1, cost:'save', label:L('PB&J brought from home','Sándwich de crema de cacahuate y mermelada de casa'), v:c=>0.25},
+   {id:'bean', inc:1, cost:'save', label:L('Bean & rice burrito','Burrito de frijoles y arroz'), v:c=>0.6},
+   {id:'chicken', inc:1, cost:'same', label:L('Chicken sandwich','Sándwich de pollo'), v:c=>1.2},
+   {id:'pork', inc:1, cost:'same', label:L('Pork carnitas tacos','Tacos de carnitas'), v:c=>1.5},
+   {id:'pizza', inc:1, cost:'same', label:L('2 slices of pepperoni pizza','2 rebanadas de pizza de pepperoni'), v:c=>1.8},
+   {id:'burger', inc:1, cost:'same', label:L('Cheeseburger','Hamburguesa con queso'), v:c=>7.4}
+  ],
+  fact:L('Cows and sheep burp methane (CH₄) as they digest grass, and methane traps far more heat than CO₂. That is why beef has one of the biggest footprints of any food — roughly 30 times more than beans for the same amount of food.',
+         'Las vacas y las ovejas eructan metano (CH₄) cuando digieren el pasto, y el metano atrapa mucho más calor que el CO₂. Por eso la carne de res tiene una de las huellas más grandes de todos los alimentos — más o menos 30 veces más que los frijoles por la misma cantidad de comida.')},
+
+ {id:'phone', kind:'big', cat:'stuff', time:'1:30 PM', icon:'📱',
+  title:L('Your phone screen cracks','Se rompe la pantalla de tu teléfono'), prompt:c=>L('You drop your phone and the screen shatters. What do you usually do with phones?','Se te cae el teléfono y la pantalla se rompe. ¿Qué haces normalmente con los teléfonos?'),
+  who:c=>'you',
+  opts:[
+   {id:'refurb', inc:1, cost:'save', label:L('Buy a refurbished (used) phone','Comprar un teléfono reacondicionado (usado)'), v:c=>0.010},
+   {id:'repair', inc:1, cost:'save', label:L('Fix the screen, keep the phone 4+ years','Arreglar la pantalla, quedarte con el teléfono 4+ años'), v:c=>0.015},
+   {id:'new2', inc:2, cost:'same', label:L('Get a new phone every 2 years','Comprar un teléfono nuevo cada 2 años'), v:c=>0.035},
+   {id:'new1', inc:3, cost:'more', label:L('Get the newest phone every year','Comprar el teléfono más nuevo cada año'), v:c=>0.07},
+   {id:'gadgets', inc:4, cost:'more', label:L('Newest phone, laptop, tablet & watch every 2 years','Teléfono, laptop, tableta y reloj nuevos cada 2 años'), v:c=>0.18}
+  ],
+  fact:L('About 80–95% of a phone\'s carbon comes from making it — mining metals and building the chips — not from charging it. Keeping a phone longer is the biggest phone choice.',
+         'Más o menos 80–95% del carbono de un teléfono viene de fabricarlo — sacar metales y hacer los chips — no de cargarlo. Quedarte con el teléfono más tiempo es la decisión más grande con los teléfonos.')},
+
+ {id:'clothes', kind:'big', cat:'stuff', time:'3:00 PM', icon:'👕',
+  title:L('Getting clothes this year','Conseguir ropa este año'), prompt:c=>L('Over a whole year, how do you usually get clothes?','Durante todo un año, ¿cómo consigues ropa normalmente?'),
+  who:c=>'you',
+  opts:[
+   {id:'thrift', inc:1, cost:'save', label:L('Mostly thrift stores & hand-me-downs','Casi todo de segunda mano y ropa heredada'), v:c=>0.25},
+   {id:'few', inc:1, cost:'save', label:L('Buy a few new things, wear them a long time','Comprar pocas cosas nuevas y usarlas mucho tiempo'), v:c=>0.6},
+   {id:'avg', inc:2, cost:'same', label:L('About average: ~50 new items a year','Lo normal: ~50 prendas nuevas al año'), v:c=>1.2},
+   {id:'haul', inc:2, cost:'more', label:L('Cheap online "hauls" every month (~100 items)','"Hauls" baratos en línea cada mes (~100 prendas)'), v:c=>2.6},
+   {id:'lots', inc:4, cost:'more', label:L('New outfits almost every week (~200 items)','Ropa nueva casi cada semana (~200 prendas)'), v:c=>4.5}
+  ],
+  fact:L('Making fabric takes a lot of energy — growing cotton, making polyester from oil, dyeing, sewing, and shipping. One new pair of jeans is about 33 kg CO₂e over its life.',
+         'Hacer tela usa mucha energía — cultivar algodón, hacer poliéster con petróleo, teñir, coser y enviar. Un pantalón de mezclilla nuevo es unos 33 kg CO₂e en toda su vida.')},
+
+ {id:'screens', kind:'day', cat:'home', time:'4:30 PM', icon:'🎮', times:365,
+  title:L('Downtime','Tiempo libre'), prompt:c=>L('You have a few hours to relax before dinner.','Tienes unas horas para descansar antes de la cena.'),
+  opts:[
+   {id:'out', inc:1, cost:'save', label:L('Go outside / hang out with friends nearby','Salir / estar con amigos cerca'), v:c=>0},
+   {id:'phone', inc:1, cost:'same', label:L('2 hours of videos on your phone','2 horas de videos en tu teléfono'), v:c=>2*0.036},
+   {id:'tv', inc:1, cost:'same', label:L('4 hours streaming on a TV','4 horas de streaming en la tele'), v:c=>4*0.036 + 4*0.10*c.G},
+   {id:'game', inc:2, cost:'same', label:L('4 hours on a gaming console + big TV','4 horas en una consola + tele grande'), v:c=>4*0.30*c.G}
+  ],
+  fact:L('Screens and the internet do use electricity, but the amounts are small compared to heating, driving, and food. An hour of streaming video is about 36 grams of CO₂.',
+         'Las pantallas y el internet sí usan electricidad, pero es poco comparado con la calefacción, manejar y la comida. Una hora de video en streaming es unos 36 gramos de CO₂.')},
+
+ {id:'laundry', kind:'day', cat:'home', time:'6:00 PM', icon:'🧺', times:100,
+  title:L('Laundry','Lavar la ropa'), prompt:c=>L('You need clean work clothes. (About 100 loads a year are your share.)','Necesitas ropa limpia para el trabajo. (Unas 100 cargas al año son tu parte.)'),
+  opts:[
+   {id:'coldair', inc:1, cost:'save', label:L('Cold wash + hang to dry','Lavar en frío + secar colgado'), v:c=>0.1*c.G},
+   {id:'colddry', inc:1, cost:'same', label:L('Cold wash + dryer','Lavar en frío + secadora'), v:c=>2.8*c.G},
+   {id:'hotdry', inc:1, cost:'more', label:L('Hot wash + dryer','Lavar en caliente + secadora'), v:c=>3.76*c.G}
+  ],
+  fact:L('The dryer is the energy hog: it heats air and spins for close to an hour. Heating the wash water is the second biggest part.',
+         'La secadora es la que más energía gasta: calienta aire y da vueltas casi una hora. Calentar el agua de lavado es la segunda parte más grande.')},
+
+ {id:'dinner', kind:'day', cat:'food', time:'7:00 PM', icon:'🍽️', times:365,
+  title:L('Dinner','Cena'), prompt:c=>L('What\'s for dinner?','¿Qué hay de cenar?'),
+  opts:[
+   {id:'beans', inc:1, cost:'save', label:L('Rice, beans & tortillas','Arroz, frijoles y tortillas'), v:c=>0.65},
+   {id:'tofu', inc:1, cost:'save', label:L('Veggie & tofu stir-fry with rice','Verduras y tofu salteados con arroz'), v:c=>0.85},
+   {id:'chicken', inc:1, cost:'same', label:L('Chicken and rice','Arroz con pollo'), v:c=>1.5},
+   {id:'fish', inc:2, cost:'same', label:L('Salmon with vegetables','Salmón con verduras'), v:c=>2.3},
+   {id:'spag', inc:1, cost:'same', label:L('Spaghetti with ground-beef sauce','Espagueti con salsa de carne molida'), v:c=>6.4},
+   {id:'deliv', inc:2, cost:'more', label:L('Burgers & fries delivered to your door','Hamburguesas y papas a domicilio'), v:c=>11.4},
+   {id:'steak', inc:2, cost:'more', label:L('Big steak dinner','Cena con un bistec grande'), v:c=>13.8}
+  ],
+  fact:L('Food is one of the biggest parts of a footprint because you eat every day. What you eat matters much more than how far it traveled — shipping is usually a small part of food\'s carbon.',
+         'La comida es una de las partes más grandes de la huella porque comes todos los días. Lo que comes importa mucho más que la distancia que viajó — el transporte normalmente es una parte pequeña del carbono de la comida.')},
+
+ {id:'leftovers', kind:'day', cat:'food', time:'8:00 PM', icon:'🥡', times:365,
+  title:L('Leftovers','Sobras'), prompt:c=>L('There\'s food left over from dinner.','Sobró comida de la cena.'),
+  opts:[
+   {id:'keep', inc:1, cost:'save', label:L('Save it for lunch tomorrow','Guardarla para el almuerzo de mañana'), v:c=>0},
+   {id:'half', inc:1, cost:'same', label:L('Throw away about half a meal','Tirar más o menos media comida'), v:c=>0.5*c.dinner},
+   {id:'all', inc:1, cost:'more', label:L('Cooked double — throw out a whole extra meal','Cocinaste el doble — tirar una comida entera'), v:c=>1.0*c.dinner}
+  ],
+  fact:L('Wasted food still caused all the carbon it took to grow, ship, and cook it. In a landfill, rotting food also makes methane. The carbon of the waste depends on what dinner was.',
+         'La comida que se tira ya causó todo el carbono para cultivarla, enviarla y cocinarla. En el basurero, la comida podrida también produce metano. El carbono del desperdicio depende de lo que fue la cena.')},
+
+ {id:'vacation', kind:'big', cat:'travel', time:'8:30 PM', icon:'✈️',
+  title:L('Planning a trip this year','Planear un viaje este año'), prompt:c=>L('You want to take a trip this year. Many trips here are about 1,500 miles away (like Denver → Chicago, or Denver → the Mexico border) — 3,000 miles round trip.','Quieres hacer un viaje este año. Muchos viajes aquí son de unas 1,500 millas (como Denver → Chicago, o Denver → la frontera con México) — 3,000 millas ida y vuelta.'),
+  who:c=>'you',
+  opts:[
+   {id:'local', inc:1, cost:'save', label:L('Stay local: parks, camping, visiting nearby family','Quedarte cerca: parques, acampar, visitar familia cercana'), v:c=>0.02},
+   {id:'bus', inc:1, cost:'save', label:L('Long-distance bus (3,000 mi round trip)','Autobús de larga distancia (3,000 mi ida y vuelta)'), v:c=>3000*IC_BUS/1000},
+   {id:'road', inc:1, cost:'same', label:L('Road trip with one friend (3,000 mi)','Viaje en carro con un amigo (3,000 mi)'), v:c=>3000*c.carF/2/1000},
+   {id:'train', inc:2, cost:'more', label:L('Train (Amtrak) (3,000 mi round trip)','Tren (Amtrak) (3,000 mi ida y vuelta)'), v:c=>3000*TRAIN/1000},
+   {id:'fly', inc:2, cost:'same', label:L('Fly economy (3,000 mi round trip)','Volar en clase económica (3,000 mi ida y vuelta)'), v:c=>3000*FLY/1000},
+   {id:'abroad', inc:3, cost:'more', label:L('Fly to Europe or Asia (~11,000 mi round trip)','Volar a Europa o Asia (~11,000 mi ida y vuelta)'), v:c=>11000*FLY/1000},
+   {id:'business', inc:4, cost:'more', label:L('Fly business class overseas, twice a year','Volar en clase ejecutiva al extranjero, dos veces al año'), v:c=>2*11000*FLY*3/1000},
+   {id:'jet', inc:4, cost:'more', label:L('Private jet trips, a few times a year','Viajes en jet privado, varias veces al año'), desc:L('Rough estimate','Estimación aproximada'), v:c=>20}
+  ],
+  fact:L('Planes burn jet fuel high in the sky, where the exhaust warms the planet even more than the same gases near the ground. One long flight can add more carbon than months of everyday choices. A business-class seat takes up more space, so it gets a bigger share — about 3 times an economy seat.',
+         'Los aviones queman combustible muy alto en el cielo, donde los gases calientan el planeta aún más que cerca del suelo. Un vuelo largo puede agregar más carbono que meses de decisiones diarias. Un asiento de clase ejecutiva ocupa más espacio, así que le toca una parte más grande — unas 3 veces un asiento económico.')},
+
+ {id:'power', kind:'big', cat:'home', time:'9:30 PM', icon:'⚡',
+  title:L('Your electric bill arrives','Llega tu factura de luz'), prompt:c=>L(`Lights, fridge, outlets, everything except heat. Your share is about ${Math.round(c.kwh).toLocaleString()} kWh a year.`,`Luces, refrigerador, enchufes, todo menos la calefacción. Tu parte es unos ${Math.round(c.kwh).toLocaleString()} kWh al año.`),
+  who:c=>c.ch.own?'house':'landlord',
+  opts:[
+   {id:'save', inc:1, cost:'save', label:L('Use less: LED bulbs, unplug things, efficient fridge','Usar menos: focos LED, desconectar cosas, refri eficiente'), v:c=>c.kwh*0.8*c.G/1000},
+   {id:'std', inc:1, cost:'same', label:L('Regular power from the grid','Luz normal de la red'), v:c=>c.kwh*c.G/1000},
+   {id:'extra', inc:3, cost:'more', label:L('Lots of extras: hot tub, 2nd fridge, big TVs always on','Muchos extras: jacuzzi, 2º refri, teles grandes siempre prendidas'), v:c=>c.kwh*1.6*c.G/1000},
+   {id:'comm', inc:2, cost:'same', label:L('Sign up for community solar','Inscribirte en energía solar comunitaria'), desc:L('Your bill pays for a local solar farm','Tu factura paga una granja solar local'), v:c=>c.kwh*0.05/1000},
+   {id:'roof', inc:3, cost:'save', need:c=> c.ch.own?null:L('Needs a home you own','Necesitas una casa propia'), label:L('Solar panels on your roof','Paneles solares en tu techo'), v:c=>c.kwh*0.04/1000}
+  ],
+  fact:L('Colorado\'s electricity in 2024 came from a mix of coal, natural gas, wind, and solar. On average, each kWh released about 0.43 kg of CO₂. That number has been dropping as more wind and solar are built.',
+         'La electricidad de Colorado en 2024 vino de una mezcla de carbón, gas natural, viento y sol. En promedio, cada kWh soltó unos 0.43 kg de CO₂. Ese número ha bajado porque se construye más energía eólica y solar.')},
+
+ {id:'bedtime', kind:'day', cat:'home', time:'10:30 PM', icon:'🌙', times:365,
+  title:L('Bedtime','Hora de dormir'), prompt:c=>L('Time for bed. What\'s still on?','Hora de dormir. ¿Qué sigue prendido?'),
+  opts:[
+   {id:'off', inc:1, cost:'save', label:L('Everything off','Todo apagado'), v:c=>0},
+   {id:'charger', inc:1, cost:'same', label:L('Phone charger left plugged in','Cargador de teléfono conectado'), v:c=>0.005*c.G},
+   {id:'tv', inc:1, cost:'more', label:L('TV and lights left on all night','Tele y luces prendidas toda la noche'), v:c=>1.1*c.G},
+   {id:'heater', inc:1, cost:'more', label:L('Space heater running all night','Calentador portátil prendido toda la noche'), desc:L('Counted for ~120 cold nights a year','Contado para ~120 noches frías al año'), times:120, v:c=>12*c.G}
+  ],
+  fact:L('A phone charger left plugged in uses almost nothing. A space heater is a different story: it turns electricity straight into heat at about 1,500 watts — like running 150 LED bulbs.',
+         'Un cargador conectado casi no gasta nada. Un calentador portátil es otra historia: convierte electricidad directamente en calor a unos 1,500 vatios — como prender 150 focos LED.')}
+];
+
+/* ============ PART 2: POLICIES ============
+   mt = representative national cut in million metric tons CO2e per year (rough, for the scale)
+   tier 1–5; src true = number comes from a published estimate (see sources)          */
+const TIERS = {1:L('Tiny or unclear','Muy pequeño o no claro'),2:L('Small','Pequeño'),3:L('Medium','Mediano'),4:L('Big','Grande'),5:L('Huge','Enorme')};
+const POLICIES = [
+ {id:'carbon', icon:'💲', tier:5, mt:1000, payer:'all',
+  title:L('Carbon fee with a dividend check','Cargo al carbono con cheque de reembolso'),
+  does:L('Companies pay a fee for every ton of CO₂ in the coal, oil, and gas they sell. The money is sent back to people as an equal check.',
+         'Las compañías pagan un cargo por cada tonelada de CO₂ en el carbón, petróleo y gas que venden. El dinero se le regresa a la gente como un cheque igual para todos.'),
+  example:L('Canada did this from 2019 to 2025 and sent most of the money back as rebates. It became unpopular, and Canada ended it in April 2025.',
+            'Canadá lo hizo de 2019 a 2025 y regresó casi todo el dinero como reembolsos. Se volvió impopular y Canadá lo terminó en abril de 2025.'),
+  cost:L('Gas, heat, and goods cost more: about 1¢ more per gallon of gas for every $1 per ton. A $50 fee ≈ 50¢ more per gallon. You get a check back.',
+         'La gasolina, la calefacción y las cosas cuestan más: más o menos 1¢ más por galón por cada $1 por tonelada. Un cargo de $50 ≈ 50¢ más por galón. Recibes un cheque de regreso.'),
+  pro:L('Lets every business find its own cheapest way to cut CO₂. The check protects family budgets.','Deja que cada negocio encuentre su forma más barata de cortar CO₂. El cheque protege el presupuesto familiar.'),
+  con:L('Higher prices hit people who must drive far. Voters may turn against it, like in Canada.','Los precios más altos afectan a quienes tienen que manejar lejos. Los votantes pueden rechazarlo, como en Canadá.'),
+  impactNote:L('Studies: a $50 fee could cut US energy CO₂ to roughly 26–47% below 2005 levels by 2030.','Estudios: un cargo de $50 podría bajar el CO₂ de energía de EE.UU. a más o menos 26–47% menos que en 2005 para 2030.')},
+ {id:'clean', icon:'⚡', tier:5, mt:1000, payer:'all',
+  title:L('Clean electricity rule','Regla de electricidad limpia'),
+  does:L('Power companies must make most electricity without burning fossil fuels (wind, solar, nuclear, water) — for example, 80% clean by 2030.',
+         'Las compañías de luz deben producir casi toda la electricidad sin quemar combustibles fósiles (viento, sol, nuclear, agua) — por ejemplo, 80% limpia para 2030.'),
+  example:L('Xcel Energy, Colorado\'s biggest power company, has a goal of cutting its power-plant carbon about 80% by 2030.',
+            'Xcel Energy, la compañía de luz más grande de Colorado, tiene la meta de bajar el carbono de sus plantas como 80% para 2030.'),
+  cost:L('Your electric bill could go up or down — experts disagree. New power plants cost money up front, but wind and sunlight are free fuel.',
+         'Tu factura de luz podría subir o bajar — los expertos no están de acuerdo. Las plantas nuevas cuestan dinero al principio, pero el viento y el sol son combustible gratis.'),
+  pro:L('Cleaner air too, so fewer asthma attacks and early deaths. Makes every EV and heat pump cleaner.','También aire más limpio, con menos ataques de asma y muertes tempranas. Hace más limpio cada carro eléctrico y bomba de calor.'),
+  con:L('Big up-front costs. Closing coal plants hurts jobs in some towns. Some worry about power when wind and sun drop.','Costos grandes al principio. Cerrar plantas de carbón afecta empleos en algunos pueblos. A algunos les preocupa la luz cuando baja el viento y el sol.'),
+  impactNote:L('One study: 80% clean power by 2030 avoids about 30 billion tons of CO₂ over 30 years (≈1 billion tons a year).','Un estudio: 80% de luz limpia para 2030 evita unos 30 mil millones de toneladas de CO₂ en 30 años (≈1 mil millones al año).')},
+ {id:'vehicles', icon:'🚗', tier:4, mt:400, payer:'all',
+  title:L('Pollution limits for new cars and trucks','Límites de contaminación para carros y trocas nuevos'),
+  does:L('Car companies must make each year\'s new cars burn less fuel or sell more electric cars.',
+         'Las compañías de carros deben hacer que los carros nuevos de cada año quemen menos combustible o vender más carros eléctricos.'),
+  example:L('The US had these limits starting in 2012. In February 2026 the EPA repealed all federal greenhouse gas limits for vehicles.',
+            'EE.UU. tuvo estos límites desde 2012. En febrero de 2026 la EPA eliminó todos los límites federales de gases de efecto invernadero para vehículos.'),
+  cost:L('The EPA says without the limits a new car costs about $2,400 less. Supporters say the limits save more than that in gas over the car\'s life.',
+         'La EPA dice que sin los límites un carro nuevo cuesta unos $2,400 menos. Quienes los apoyan dicen que los límites ahorran más que eso en gasolina durante la vida del carro.'),
+  pro:L('Transportation is the biggest direct source of US emissions, and cars stay on the road 15+ years.','El transporte es la fuente directa más grande de emisiones en EE.UU., y los carros duran 15+ años.'),
+  con:L('New cars cost more up front. Some say government shouldn\'t push people toward one kind of car.','Los carros nuevos cuestan más al principio. Algunos dicen que el gobierno no debe empujar a la gente hacia un tipo de carro.'),
+  impactNote:L('One estimate: removing the limits adds 7.5–18 billion tons of greenhouse gases by 2055 (≈250–600 million tons a year).','Una estimación: quitar los límites agrega 7.5–18 mil millones de toneladas para 2055 (≈250–600 millones al año).')},
+ {id:'credits', icon:'🎁', tier:3, mt:100, payer:'tax',
+  title:L('Tax credits for EVs, heat pumps, and solar','Créditos de impuestos para carros eléctricos, bombas de calor y paneles solares'),
+  does:L('The government pays part of the price when people buy clean technology. Rewards instead of penalties.',
+         'El gobierno paga parte del precio cuando la gente compra tecnología limpia. Premios en vez de castigos.'),
+  example:L('The US gave up to $7,500 for a new EV and up to $2,000 for a heat pump. The EV credit ended Sept. 30, 2025, and the heat pump credit ended Dec. 31, 2025.',
+            'EE.UU. daba hasta $7,500 por un carro eléctrico nuevo y hasta $2,000 por una bomba de calor. El crédito de carros terminó el 30 de sept. de 2025 y el de bombas de calor el 31 de dic. de 2025.'),
+  cost:L('Paid by all taxpayers. It mostly helps people who can afford a new car or own a home.','Lo pagan todos los contribuyentes. Ayuda más a quienes pueden comprar un carro nuevo o tienen casa propia.'),
+  pro:L('Nobody is forced. Clean choices get cheaper, and new industries and jobs grow.','Nadie está obligado. Las opciones limpias se abaratan y crecen industrias y empleos nuevos.'),
+  con:L('Costs billions in tax money. Some buyers would have bought anyway.','Cuesta miles de millones en impuestos. Algunos compradores habrían comprado de todos modos.'),
+  impactNote:L('Rough classroom estimate — studies vary a lot.','Estimación aproximada para la clase — los estudios varían mucho.')},
+ {id:'flyer', icon:'✈️', tier:2, mt:25, payer:'rich',
+  title:L('Frequent flyer tax','Impuesto a los que vuelan mucho'),
+  does:L('Your first flight each year has little or no tax. Every extra flight that year costs more and more.',
+         'Tu primer vuelo del año tiene poco o nada de impuesto. Cada vuelo extra ese año cuesta más y más.'),
+  example:L('No country has one yet. In the US, about 12% of people take two-thirds of all flights.',
+            'Ningún país lo tiene todavía. En EE.UU., como 12% de la gente toma dos tercios de todos los vuelos.'),
+  cost:L('If you fly 0–1 times a year: little or nothing. If you fly a lot: more for each trip.','Si vuelas 0–1 vez al año: poco o nada. Si vuelas mucho: más por cada viaje.'),
+  pro:L('Targets the small group causing most flight pollution. Protects the once-a-year family trip.','Apunta al grupo pequeño que causa casi toda la contaminación de vuelos. Protege el viaje familiar de una vez al año.'),
+  con:L('Hard to track. Hurts people who fly for work or have family far away. Could cost tourism jobs.','Difícil de rastrear. Afecta a quienes vuelan por trabajo o tienen familia lejos. Podría costar empleos de turismo.'),
+  impactNote:L('Rough classroom estimate — no country has tried it.','Estimación aproximada para la clase — ningún país lo ha probado.')},
+ {id:'methane', icon:'🔥', tier:1, mt:3, payer:'corp',
+  title:L('Fee on methane leaks from oil and gas','Cargo por fugas de metano del petróleo y gas'),
+  does:L('Oil and gas companies that leak a lot of methane (natural gas) pay a fee for each ton leaked.',
+         'Las compañías de petróleo y gas que dejan escapar mucho metano (gas natural) pagan un cargo por cada tonelada.'),
+  example:L('Congress created this fee in 2022 and repealed it in early 2025, before any fees were collected.',
+            'El Congreso creó este cargo en 2022 y lo eliminó a principios de 2025, antes de cobrar algo.'),
+  cost:L('Almost nothing for you directly — companies pay. Critics say energy prices could rise a little.','Casi nada para ti directamente — pagan las compañías. Los críticos dicen que los precios de energía podrían subir un poco.'),
+  pro:L('Methane traps far more heat than CO₂, and leaked gas is wasted fuel that could have been sold.','El metano atrapa mucho más calor que el CO₂, y el gas que se escapa es combustible desperdiciado.'),
+  con:L('Extra cost and paperwork for smaller producers. Other methane rules already exist.','Costo y papeleo extra para productores pequeños. Ya existen otras reglas de metano.'),
+  impactNote:L('EPA estimate for the fee as written: about 34 million tons CO₂e in total through 2035 (≈3 million a year).','Estimación de la EPA para el cargo como se escribió: unos 34 millones de toneladas CO₂e en total hasta 2035 (≈3 millones al año).')},
+ {id:'superfund', icon:'🏛️', tier:1, mt:2, payer:'corp',
+  title:L('Make polluters pay for climate damage','Que los contaminadores paguen los daños del clima'),
+  does:L('The biggest oil, gas, and coal companies pay into a fund based on their share of past pollution. The money pays for flood repair, cooling centers, and stronger roads.',
+         'Las compañías más grandes de petróleo, gas y carbón pagan a un fondo según su parte de la contaminación pasada. El dinero paga reparaciones de inundaciones, centros de enfriamiento y calles más fuertes.'),
+  example:L('Vermont and New York passed these "Climate Superfund" laws in 2024. New York\'s aims to collect $75 billion over 25 years. Both are being fought in court.',
+            'Vermont y Nueva York aprobaron estas leyes de "Superfondo Climático" en 2024. La de Nueva York busca cobrar $75 mil millones en 25 años. Las dos están en pleito en las cortes.'),
+  cost:L('Companies pay. Some of the cost could reach you through higher fuel prices.','Pagan las compañías. Parte del costo podría llegarte con precios más altos de combustible.'),
+  pro:L('The companies that profited help pay for the damage, so taxpayers don\'t pay it all.','Las compañías que ganaron dinero ayudan a pagar los daños, así que los contribuyentes no lo pagan todo.'),
+  con:L('Punishes companies for selling legal products in the past. Long, costly court fights.','Castiga a compañías por vender productos legales en el pasado. Pleitos largos y caros.'),
+  impactNote:L('Mostly pays for damage. It does little to cut future CO₂ directly.','Más que nada paga daños. Hace poco para cortar CO₂ futuro directamente.')},
+ {id:'subsidies', icon:'🛢️', tier:2, mt:25, payer:'corp',
+  title:L('End tax breaks for oil, gas, and coal','Quitar beneficios de impuestos al petróleo, gas y carbón'),
+  does:L('Remove special tax breaks that help companies drill wells and dig mines.',
+         'Quitar beneficios especiales de impuestos que ayudan a las compañías a perforar pozos y abrir minas.'),
+  example:L('In 2016 the G7 (7 rich countries, including the US) promised to end "inefficient" fossil fuel subsidies by 2025.',
+            'En 2016 el G7 (7 países ricos, incluido EE.UU.) prometió terminar los subsidios "ineficientes" a combustibles fósiles para 2025.'),
+  cost:L('Little direct cost to you. Fuel prices might rise slightly.','Poco costo directo para ti. Los precios de combustible podrían subir un poco.'),
+  pro:L('Government shouldn\'t help a polluting industry. Saves tax money.','El gobierno no debe ayudar a una industria que contamina. Ahorra dinero de impuestos.'),
+  con:L('Could cost energy jobs. One major study found it would cut emissions only 1–5%; others say more.','Podría costar empleos de energía. Un estudio importante encontró que cortaría solo 1–5%; otros dicen que más.'),
+  impactNote:L('Rough classroom estimate — experts disagree.','Estimación aproximada para la clase — los expertos no están de acuerdo.')},
+ {id:'buildings', icon:'🏢', tier:2, mt:20, payer:'all',
+  title:L('Energy rules for big buildings','Reglas de energía para edificios grandes'),
+  does:L('Big apartment and office buildings must cut energy use or emissions over time: insulation, better windows, efficient heating.',
+         'Los edificios grandes de apartamentos y oficinas deben bajar su energía o emisiones con el tiempo: aislamiento, mejores ventanas, calefacción eficiente.'),
+  example:L('Colorado requires about 8,000 buildings of 50,000 sq ft or more to cut emissions 20% by 2030 (compared to 2021).',
+            'Colorado exige a unos 8,000 edificios de 50,000 pies² o más bajar sus emisiones 20% para 2030 (comparado con 2021).'),
+  cost:L('Owners pay for upgrades, and some may raise rent. Energy bills drop later.','Los dueños pagan las mejoras y algunos podrían subir la renta. Las facturas de energía bajan después.'),
+  pro:L('Buildings are about 20% of Colorado\'s emissions. Tenants get warmer homes that cost less to heat.','Los edificios son como 20% de las emisiones de Colorado. Los inquilinos tienen casas más calientes y más baratas de calentar.'),
+  con:L('Expensive for owners, and costs can be passed to renters. Fines for buildings that can\'t afford to upgrade.','Caro para los dueños, y los costos pueden pasar a los inquilinos. Multas para edificios que no pueden pagar las mejoras.'),
+  impactNote:L('Rough classroom estimate if rules like Colorado\'s were used across the US.','Estimación aproximada si reglas como las de Colorado se usaran en todo EE.UU.')},
+ {id:'transit', icon:'🚌', tier:1, mt:5, payer:'tax',
+  title:L('Free or cheaper public transit','Transporte público gratis o más barato'),
+  does:L('Taxes pay for buses and trains so rides are free or cheap, and more people leave the car at home.',
+         'Los impuestos pagan los autobuses y trenes para que sean gratis o baratos, y más gente deja el carro en casa.'),
+  example:L('Colorado\'s "Zero Fare for Better Air" made RTD free in summer. Ridership went up about 15–20%, but one study found little change in air pollution.',
+            '"Zero Fare for Better Air" de Colorado hizo gratis el RTD en verano. Los pasajeros subieron como 15–20%, pero un estudio encontró poco cambio en la contaminación.'),
+  cost:L('Paid with taxes. RTD\'s first free month cost about $10.3 million.','Se paga con impuestos. El primer mes gratis del RTD costó unos $10.3 millones.'),
+  pro:L('Saves riders money and helps people without cars get to jobs and school.','Ahorra dinero a los pasajeros y ayuda a quienes no tienen carro a llegar al trabajo y la escuela.'),
+  con:L('Expensive. Many riders were already riding. Cuts little pollution unless service also gets better.','Caro. Muchos pasajeros ya usaban el transporte. Corta poca contaminación si el servicio no mejora.'),
+  impactNote:L('Rough classroom estimate — results so far are small.','Estimación aproximada para la clase — los resultados hasta ahora son pequeños.')}
+];
+const PAYER = { all:L('👥 Everyone pays some','👥 Todos pagan algo'), tax:L('🧾 Taxpayers pay','🧾 Pagan los contribuyentes'), corp:L('🏭 Companies pay','🏭 Pagan las compañías'), rich:L('💼 People who fly a lot pay','💼 Pagan los que vuelan mucho') };
+const STANCES = [
+ {id:'yes', lab:L('✅ Yes, even if it costs me','✅ Sí, aunque me cueste')},
+ {id:'cheap', lab:L('🟡 Yes, but only if it doesn\'t cost me much','🟡 Sí, pero solo si no me cuesta mucho')},
+ {id:'no', lab:L('❌ No','❌ No')}
+];
+const AGREE = [L('Strongly disagree','Muy en desacuerdo'),L('Disagree','En desacuerdo'),L('Agree','De acuerdo'),L('Strongly agree','Muy de acuerdo')];
+const QUESTIONS = [
+ {id:'q1', q:L('I would pay more for gas or electricity if it meant less pollution for everyone.','Pagaría más por gasolina o luz si eso significara menos contaminación para todos.')},
+ {id:'q2', q:L('Big companies, not regular people, should pay most of the cost of cutting pollution.','Las compañías grandes, no la gente común, deben pagar casi todo el costo de cortar la contaminación.')},
+ {id:'q3', q:L('Activities that cause the most CO₂ (private jets, lots of flying) should be taxed more than everyday ones.','Las actividades que causan más CO₂ (jets privados, volar mucho) deben pagar más impuestos que las de todos los días.')},
+ {id:'q4', q:L('My own choices matter, even though I am a tiny part of the total.','Mis propias decisiones importan, aunque soy una parte pequeñita del total.')},
+ {id:'q5', q:L('I would give up something I enjoy if it helped people in places hit hardest by climate change.','Dejaría algo que disfruto si eso ayudara a la gente en los lugares más afectados por el cambio climático.')},
+ {id:'q6', q:L('The government should not tell people what car to drive, how to heat their home, or how much to fly.','El gobierno no debe decirle a la gente qué carro manejar, cómo calentar su casa o cuánto volar.')}
+];
+const CANDS = [
+ {id:'A', em:'🅰️', name:L('Candidate A: "Make polluters pay"','Candidato A: "Que paguen los que contaminan"'),
+  plan:['carbon','clean','vehicles','methane','superfund','subsidies','flyer','buildings'],
+  says:L('"The companies and people causing the most pollution should pay for it. I\'ll send the carbon fee money back to you as a check."','"Las compañías y personas que más contaminan deben pagar. Te regresaré el dinero del cargo al carbono en un cheque."'),
+  costs:L('Highest prices on gas, heat, and flying — but a dividend check comes back.','Los precios más altos en gasolina, calefacción y vuelos — pero regresa un cheque.')},
+ {id:'B', em:'🅱️', name:L('Candidate B: "Reward clean choices"','Candidato B: "Premiar las decisiones limpias"'),
+  plan:['clean','credits','transit','buildings'],
+  says:L('"I won\'t add new taxes on your gas. I\'ll make clean power, buses, and clean tech cheaper, and fix up big buildings."','"No pondré impuestos nuevos a tu gasolina. Haré más baratos la luz limpia, los autobuses y la tecnología limpia, y arreglaré edificios grandes."'),
+  costs:L('Paid mostly with tax money. Some changes on electric bills and rent.','Se paga más que nada con impuestos. Algunos cambios en la factura de luz y la renta.')},
+ {id:'C', em:'©️', name:L('Candidate C: "Keep energy cheap"','Candidato C: "Mantener la energía barata"'),
+  plan:[],
+  says:L('"Your gas and power bills come first. No new climate rules or taxes. Let people and businesses choose for themselves."','"Tus facturas de gasolina y luz son primero. Nada de reglas ni impuestos nuevos del clima. Que la gente y los negocios decidan solos."'),
+  costs:L('Lowest prices now. No national cut in emissions from new policy.','Los precios más bajos ahora. Ningún corte nacional de emisiones por políticas nuevas.')}
+];
+const perPerson = mt => mt*1e6/US_POP;   // tons per American per year
+const sumMt = ids => ids.reduce((a,id)=>a+POLICIES.find(p=>p.id===id).mt,0);
+
+/* ============ HELPERS ============ */
+const yearly = (s,o,c) => s.kind==='day' ? o.v(c)*(o.times||s.times)/1000 : o.v(c);
+const lab = (o,c) => typeof o.label==='function' ? o.label(c) : o.label;
+const dsc = (o,c) => typeof o.desc==='function' ? o.desc(c) : o.desc;
+const lockReason = (o,c) => { if(o.inc > S.income) return L(`🔒 Needs ${INC[o.inc].sym}`,`🔒 Necesita ${INC[o.inc].sym}`); if(o.need){const r=o.need(c); if(r) return L('🔒 '+r.en,'🔒 '+r.es);} return null; };
+function fmtKg(k){ if(k===0) return '0 kg'; if(k<0.1) return (k*1000).toFixed(0)+' g'; if(k<10) return k.toFixed(2).replace(/\.?0+$/,'')+' kg'; return k.toFixed(1)+' kg'; }
+function fmtT(tn){ if(tn<1) { const kg=tn*1000; return (kg<10?kg.toFixed(1):kg.toFixed(0))+' kg'; } return tn.toFixed(tn<10?2:1)+' t'; }
+function fmtMt(m){ return m>=1000 ? (m/1000).toFixed(m%1000?1:0)+(S.lang==='es'?' mil millones t':' billion t') : Math.round(m).toLocaleString()+(S.lang==='es'?' millones t':' million t'); }
+function miles(kg){ const m=kg/GAS_CAR; return m<1 ? m.toFixed(2) : m<10 ? m.toFixed(1) : Math.round(m).toLocaleString(); }
+function equiv(kg){ return L(`≈ the same as driving a gas car ${miles(kg)} miles`,`≈ lo mismo que manejar un carro de gasolina ${miles(kg)} millas`); }
+function chipsFor(o,c){
+  let h=''; const lr=lockReason(o,c); if(lr) h+=`<span class="chip lock">${t(lr)}</span>`;
+  if(o.cost) h+=`<span class="chip">${t(COST[o.cost])}</span>`;
+  return h ? `<div class="chips">${h}</div>` : '';
+}
+function totals(){
+  const c=ctx(); const cats={food:0,move:0,home:0,stuff:0,travel:0,shared:SHARED}; let day=0;
+  for(const s of SCENES){ const o=s.opts.find(x=>x.id===S.picks[s.id]); if(!o) continue;
+    cats[s.cat]+=yearly(s,o,c); if(s.kind==='day') day+=o.v(c); }
+  const year=Object.values(cats).reduce((a,b)=>a+b,0);
+  return {cats,day,year};
+}
+function levers(){
+  const c=ctx();
+  return SCENES.map(s=>{ const o=s.opts.find(x=>x.id===S.picks[s.id]); const cur=yearly(s,o,c);
+    const av=s.opts.filter(x=>!lockReason(x,c)); const lo=av.reduce((a,x)=>yearly(s,x,c)<yearly(s,a,c)?x:a,av[0]); const hi=av.reduce((a,x)=>yearly(s,x,c)>yearly(s,a,c)?x:a,av[0]);
+    return {s,o,cur,lo,hi,down:cur-yearly(s,lo,c),up:yearly(s,hi,c)-cur}; });
+}
+function savesCount(){ let n=0, both=0; const c=ctx();
+  for(const s of SCENES){ const o=s.opts.find(x=>x.id===S.picks[s.id]); if(o&&o.cost==='save'){ n++;
+    const vals=s.opts.map(x=>yearly(s,x,c)).sort((a,b)=>a-b); if(yearly(s,o,c)<=vals[Math.floor((vals.length-1)/2)]) both++; } }
+  return {n,both}; }
+function profileLine(){ const v=VAL(), h=CH(); return `${v.em} ${t(v.name)} · ${INC[S.income].sym} · ${h.em} ${t(h.name)}`; }
+
+/* ============ RENDER ============ */
+const app=document.getElementById('app');
+function render(){
+  document.getElementById('ttl').innerHTML = t(L('Carbon Choices: One Day, One Year','Decisiones de carbono: un día, un año'));
+  document.querySelectorAll('.langs button').forEach(b=>b.classList.toggle('on',b.dataset.l===S.lang));
+  document.documentElement.lang = S.lang==='es'?'es':'en';
+  ({start:renderStart,scene:renderScene,summary:renderSummary,policy:renderPolicy,vote:renderVote,end:renderEnd})[S.screen]();
+}
+function go(screen){ S.screen=screen; render(); window.scrollTo(0,0); }
+
+function renderStart(){
+  let h=`<div class="card"><h2>${t(L('Who do you want to be?','¿Quién quieres ser?'))}</h2>
+  <p>${t(L('Picture yourself about 10 years from now. Don\'t think about where you are today — think about the kind of person you <b>want</b> to be. Then live one day as that person and see what it adds up to over a year.',
+  'Imagínate en unos 10 años. No pienses en dónde estás hoy — piensa en la clase de persona que <b>quieres</b> ser. Luego vive un día como esa persona y ve cuánto suma en un año.'))}</p>
+  <p class="note">${t(L('Some choices are <b>daily choices</b> (kilograms today). Others are <b>BIG DECISIONS</b> you make once and live with all year (tons per year). All numbers are kg or metric tons (t) of CO₂e. 1 t = 1,000 kg.',
+  'Algunas son <b>decisiones diarias</b> (kilogramos hoy). Otras son <b>GRANDES DECISIONES</b> que tomas una vez y duran todo el año (toneladas por año). Todos los números son kg o toneladas métricas (t) de CO₂e. 1 t = 1,000 kg.'))}</p></div>`;
+
+  h+=`<div class="card"><h3>1. ${t(L('What do you value most?','¿Qué es lo que más valoras?'))}</h3><div class="grid">`;
+  for(const v of VALUES) h+=`<button class="char ${S.val===v.id?'on':''}" data-val="${v.id}"><div class="em">${v.em}</div><b>${t(v.name)}</b><div class="quote">${t(v.quote)}</div><div class="quote"><i>${t(v.feel)}</i></div><div class="facts">${t(v.goal)}</div></button>`;
+  h+=`</div></div>`;
+
+  h+=`<div class="card"><h3>2. ${t(L('What income do you picture for your household?','¿Qué ingreso te imaginas para tu hogar?'))}</h3>
+  <p class="note">${t(L('Your values and your income are separate. Someone who wants to live big might earn a little; someone who lives their values might earn a lot. Income changes which choices you can afford — you will still see every option, but some will be locked 🔒.',
+  'Tus valores y tu ingreso son cosas distintas. Alguien que quiere vivir en grande puede ganar poco; alguien que vive sus valores puede ganar mucho. El ingreso cambia qué puedes pagar — igual vas a ver todas las opciones, pero algunas estarán bloqueadas 🔒.'))}</p><div class="incrow">`;
+  for(let i=1;i<=4;i++) h+=`<button class="inc ${S.income===i?'on':''}" data-inc="${i}"><b>${INC[i].sym}</b><div>${t(INC[i].lab)}</div></button>`;
+  h+=`</div></div>`;
+
+  h+=`<div class="card"><h3>3. ${t(L('Where do you picture yourself living?','¿Dónde te imaginas viviendo?'))}</h3><div class="grid">`;
+  for(const m of HOMES){ const lk = S.income && m.inc>S.income;
+    h+=`<button class="char ${S.home===m.id?'on':''}" data-home="${m.id}" ${lk||!S.income?'disabled':''}><div class="em">${m.em}</div><b>${t(m.name)}</b><div class="quote">${t(m.blurb)}</div>
+    <div class="facts">${t(m.facts)}</div>${lk?`<div class="chips"><span class="chip lock">${t(L(`🔒 Needs ${INC[m.inc].sym}`,`🔒 Necesita ${INC[m.inc].sym}`))}</span></div>`:''}</button>`; }
+  h+=`</div>${S.income?'':`<p class="note">${t(L('Pick an income first.','Primero escoge un ingreso.'))}</p>`}</div>`;
+  h+=`<div class="row"><span class="spacer"></span><button class="btn" id="go" ${S.val&&S.income&&S.home?'':'disabled'}>${t(L('Start the day →','Empezar el día →'))}</button></div>`;
+  app.innerHTML=h;
+  app.querySelectorAll('[data-val]').forEach(b=>b.onclick=()=>{S.val=b.dataset.val; render();});
+  app.querySelectorAll('[data-inc]').forEach(b=>b.onclick=()=>{S.income=+b.dataset.inc; if(S.home&&CH().inc>S.income) S.home=null; render();});
+  app.querySelectorAll('[data-home]').forEach(b=>b.onclick=()=>{S.home=b.dataset.home; render();});
+  const g=document.getElementById('go'); if(g) g.onclick=()=>{S.step=0; S.picks={}; go('scene');};
+}
+
+function barsHTML(s,c,pickId,mode){
+  const vals=s.opts.map(o=> mode==='year'?yearly(s,o,c):o.v(c));
+  const mx=Math.max(...vals,1e-9);
+  return `<div class="bars">`+s.opts.map((o,i)=>{
+    const v=vals[i], w=Math.max(0.6,100*v/mx), lk=lockReason(o,c);
+    const vs = s.kind==='day'&&mode!=='year' ? fmtKg(v) : fmtT(v);
+    return `<div class="bar ${o.id===pickId?'on':''} ${lk?'locked':''}"><div class="lab">${o.id===pickId?'▶ ':''}${t(lab(o,c))}</div>
+      <div class="track"><div class="fill" style="width:${w}%"></div><span class="val">${vs}${lk?' 🔒':''}</span></div></div>`;}).join('')+`</div>`;
+}
+
+function renderScene(){
+  const s=SCENES[S.step], c=ctx(), pick=S.picks[s.id], big=s.kind==='big';
+  const T=totals(), v=VAL();
+  let prog='<div class="progress">'+SCENES.map((x,i)=>`<span class="${x.kind==='big'?'bigdot':''} ${i<S.step?'done':i===S.step?'cur':''}" title="${tp(x.title)}"></span>`).join('')+'</div>';
+  let h=prog+`<div class="topbar"><div class="card scene ${big?'bigscene':''}">
+    <div class="row"><span class="time">${s.time}</span>${big?`<span class="tag big">⭐ ${t(L('Big decision · tons per year','Gran decisión · toneladas por año'))}</span>`:`<span class="tag day">${t(L('Daily choice · kg today','Decisión diaria · kg hoy'))}</span>`}</div>
+    <h2>${s.icon} ${t(s.title)}</h2><div class="prompt">${t(s.prompt(c))}</div>
+    ${s.who?`<div class="who">${t(WHO[s.who(c)])}</div>`:''}
+    <div class="opts">`;
+  for(const o of s.opts){ const lk=lockReason(o,c); const d=dsc(o,c);
+    h+=`<button class="opt ${pick===o.id?'on':''}" data-o="${o.id}" ${lk?'disabled':''}><b>${t(lab(o,c))}</b>${d?`<div class="d">${t(d)}</div>`:''}${chipsFor(o,c)}</button>`; }
+  h+=`</div>`;
+  if(pick){
+    const o=s.opts.find(x=>x.id===pick), val=o.v(c), y=yearly(s,o,c);
+    const vals=s.opts.map(x=>x.v(c)); const lo=Math.min(...vals), hi=Math.max(...vals);
+    h+=`<div class="result">`;
+    if(big) h+=`<div class="bignum">${fmtT(val)} ${t(L('per year','por año'))}</div><div class="equiv">${t(equiv(val*1000))}</div>`;
+    else h+=`<div class="bignum">${fmtKg(val)} ${t(L('today','hoy'))}</div><div class="equiv">${t(equiv(val))}</div>
+      <div>${t(L(`If you do this ${o.times||s.times} times a year: <b>${fmtT(y)} per year</b>`,`Si haces esto ${o.times||s.times} veces al año: <b>${fmtT(y)} por año</b>`))}</div>`;
+    h+=`<h3>${t(L('Compare every option','Compara todas las opciones'))}${big?'':' — '+t(L('today','hoy'))}</h3>`+barsHTML(s,c,pick,'now');
+    if(!big) h+=`<details><summary>${t(L('Show the same options per year','Mostrar las mismas opciones por año'))}</summary>${barsHTML(s,c,pick,'year')}</details>`;
+    h+=`<p class="note">${t(L(`Range here: ${big?fmtT(lo):fmtKg(lo)} to ${big?fmtT(hi):fmtKg(hi)}${big?' per year':''}. The biggest option is ${lo>0?Math.round(hi/lo).toLocaleString()+'×':'many times'} the smallest.`,`Rango aquí: ${big?fmtT(lo):fmtKg(lo)} a ${big?fmtT(hi):fmtKg(hi)}${big?' por año':''}. La opción más grande es ${lo>0?Math.round(hi/lo).toLocaleString()+'×':'muchas veces'} la más pequeña.`))}</p>`;
+    h+=`<div class="fact">🔬 ${t(s.fact)}</div></div>`;
+  }
+  h+=`<div class="row" style="margin-top:14px">${S.step>0?`<button class="btn ghost" id="back">← ${t(L('Back','Atrás'))}</button>`:''}<span class="spacer"></span>
+     <button class="btn" id="next" ${pick?'':'disabled'}>${S.step===SCENES.length-1?t(L('See my year →','Ver mi año →')):t(L('Next →','Siguiente →'))}</button></div></div>`;
+  const mx=Math.max(US_AVG*1.2,T.year*1.05);
+  h+=`<div class="side"><div class="meter"><div><b>${profileLine()}</b></div>
+    <div class="goalbox">${t(v.goal)}</div><hr>
+    <div>${t(L('Today so far','Hoy hasta ahora'))}</div><div class="n">${fmtKg(T.day)}</div>
+    <div style="margin-top:8px">${t(L('This year so far','Este año hasta ahora'))}</div><div class="n">${fmtT(T.year)}</div>
+    <div class="note">${t(L(`includes ${SHARED} t shared`,`incluye ${SHARED} t compartido`))}</div>
+    <div class="miniscale"><div class="f" style="width:${100*T.year/mx}%"></div>
+      <div class="mk" style="left:${100*WORLD_AVG/mx}%"><i>${t(L('World','Mundo'))}</i></div><div class="mk" style="left:${100*US_AVG/mx}%"><i>${t(L('US avg','Prom. EE.UU.'))}</i></div></div>
+  </div></div></div>`;
+  app.innerHTML=h;
+  app.querySelectorAll('[data-o]').forEach(b=>b.onclick=()=>{S.picks[s.id]=b.dataset.o; render();});
+  const nx=document.getElementById('next'); if(nx) nx.onclick=()=>{ if(S.step<SCENES.length-1){S.step++; render(); window.scrollTo(0,0);} else go('summary'); };
+  const bk=document.getElementById('back'); if(bk) bk.onclick=()=>{S.step--; render(); window.scrollTo(0,0);};
+}
+
+function valuesCheckHTML(T){
+  const v=VAL(); let body='';
+  if(v.id==='live'||v.id==='doable'){
+    const met=T.year<=v.target;
+    body = met ? L(`✅ You did it: ${T.year.toFixed(1)} t is below your goal of ${v.target} t.`,`✅ Lo lograste: ${T.year.toFixed(1)} t está debajo de tu meta de ${v.target} t.`)
+               : L(`Not yet: ${T.year.toFixed(1)} t is ${(T.year-v.target).toFixed(1)} t above your goal of ${v.target} t. Look at "Biggest ways this year could go down" below — could you close the gap?`,
+                   `Todavía no: ${T.year.toFixed(1)} t está ${(T.year-v.target).toFixed(1)} t arriba de tu meta de ${v.target} t. Mira "Las maneras más grandes de bajar este año" abajo — ¿podrías tú cerrar la diferencia?`);
+    if(v.id==='live') body = {en:body.en+` Remember: ${SHARED} t is shared and no one person can remove it — that is where voting comes in (Part 2).`, es:body.es+` Recuerda: ${SHARED} t es compartido y nadie lo puede quitar solo — ahí entra el voto (Parte 2).`};
+  } else if(v.id==='big'){
+    body = L(`Your big life is ${T.year.toFixed(1)} t a year — ${(T.year/WORLD_AVG).toFixed(1)}× the world average and ${(T.year/US_AVG).toFixed(1)}× the US average. Which parts of the big life matter most to you? Is there one you would trade?`,
+             `Tu vida en grande es ${T.year.toFixed(1)} t al año — ${(T.year/WORLD_AVG).toFixed(1)}× el promedio mundial y ${(T.year/US_AVG).toFixed(1)}× el de EE.UU. ¿Qué partes de la vida en grande te importan más? ¿Hay alguna que cambiarías?`);
+  } else {
+    const sc=savesCount();
+    body = L(`You picked ${sc.n} money-saving choices for your family today, and ${sc.both} of them were also low-carbon. Your year was ${T.year.toFixed(1)} t. A grandchild born around 2050 would grow up in a world shaped by everyone's choices now — and by how people vote. Which of your choices helped your family today but could hurt the world your grandkids get? Which helped both?`,
+             `Escogiste ${sc.n} decisiones que ahorran dinero para tu familia hoy, y ${sc.both} también tenían poco carbono. Tu año fue ${T.year.toFixed(1)} t. Un nieto nacido cerca de 2050 crecería en un mundo formado por las decisiones de todos ahora — y por cómo vota la gente. ¿Cuáles de tus decisiones ayudaron a tu familia hoy pero podrían dañar el mundo de tus nietos? ¿Cuáles ayudaron a los dos?`);
+  }
+  return `<div class="card valcheck"><h3>${v.em} ${t(L('Did your choices match the person you wanted to be?','¿Tus decisiones fueron de acuerdo con la persona que querías ser?'))}</h3>
+    <p class="quote">${t(v.quote)}</p><p class="quote"><i>${t(v.feel)}</i></p><p><b>${t(v.goal)}</b></p><p>${t(body)}</p></div>`;
+}
+
+function renderSummary(){
+  const c=ctx(), T=totals();
+  const order=['food','move','home','stuff','travel','shared'];
+  const cmp=[ [L('This life','Esta vida'),T.year,'var(--pick)'], [L('US average','Promedio de EE.UU.'),US_AVG,'#8a98a3'], [L('World average','Promedio mundial'),WORLD_AVG,'#8a98a3'], [L('Path to limit warming to 1.5 °C (by ~2050)','Meta para limitar el calentamiento a 1.5 °C (para ~2050)'),PATH_15,'#8a98a3'] ];
+  const mx=Math.max(...cmp.map(x=>x[1]));
+  let h=`<div class="card"><h2>${t(L('Your year','Tu año'))}: ${T.year.toFixed(1)} ${t(L('tons CO₂e','toneladas CO₂e'))}</h2>
+   <p>${profileLine()}</p>
+   <p>${t(L(`Today added up to ${fmtKg(T.day)}. Here is the whole year, compared to other people:`,`Hoy sumó ${fmtKg(T.day)}. Aquí está todo el año, comparado con otras personas:`))}</p>
+   <div class="bars cmp">`+cmp.map((x,i)=>`<div class="bar ${i===0?'on':''}"><div class="lab">${t(x[0])}</div><div class="track"><div class="fill" style="width:${100*x[1]/mx}%;background:${x[2]}"></div><span class="val">${x[1].toFixed(1)} t</span></div></div>`).join('')+`</div>
+   <h3>${t(L('Where it comes from','De dónde viene'))}</h3><div class="stack">`+order.map(k=>`<div style="width:${100*T.cats[k]/T.year}%;background:${CATS[k].c}" title="${tp(CATS[k].lab)}"></div>`).join('')+`</div>
+   <div class="legend">`+order.map(k=>`<span><i style="background:${CATS[k].c}"></i>${t(CATS[k].lab)}: <b>${T.cats[k].toFixed(2)} t</b></span>`).join('')+`</div></div>`;
+
+  h+=valuesCheckHTML(T);
+
+  h+=`<div class="card ws"><h3>📝 ${t(L('Part 1 — copy these onto your worksheet','Parte 1 — copia esto en tu hoja de trabajo'))}</h3><table>
+    <tr><th>${t(L('Who I wanted to be','Quién quería ser'))}</th><td class="num">${VAL().em} ${t(VAL().name)}</td></tr>
+    <tr><th>${t(L('Income & home','Ingreso y casa'))}</th><td class="num">${INC[S.income].sym} · ${t(CH().name)}</td></tr>
+    <tr><th>${t(L('Total for today','Total de hoy'))}</th><td class="num">${fmtKg(T.day)}</td></tr>`+
+    order.map(k=>`<tr><th>${t(CATS[k].lab)}</th><td class="num">${T.cats[k].toFixed(2)} t</td></tr>`).join('')+
+    `<tr><th>${t(L('TOTAL per year','TOTAL por año'))}</th><td class="num" style="font-size:1.15rem">${T.year.toFixed(1)} t</td></tr></table></div>`;
+
+  const lev=levers();
+  const downs=[...lev].filter(x=>x.down>0.005).sort((a,b)=>b.down-a.down).slice(0,4);
+  const ups=[...lev].filter(x=>x.up>0.005).sort((a,b)=>b.up-a.up).slice(0,4);
+  const lv=(x,k)=>`<div class="lever"><span>${x.s.icon} ${t(x.s.title)}<br><span class="note">→ ${t(lab(k==='down'?x.lo:x.hi,c))}</span></span><b>${k==='down'?'−':'+'}${fmtT(k==='down'?x.down:x.up)}</b></div>`;
+  h+=`<div class="cols"><div class="card"><h3>⬇️ ${t(L('Biggest ways this year could go down','Las maneras más grandes de bajar este año'))}</h3>
+    <p class="note">${t(L('Switching to the lowest option you can afford','Cambiando a la opción más baja que puedes pagar'))}</p>
+    ${downs.length?downs.map(x=>lv(x,'down')).join(''):`<p>${t(L('Already at the lowest affordable option everywhere.','Ya está en la opción más baja que puede pagar en todo.'))}</p>`}</div>
+    <div class="card"><h3>⬆️ ${t(L('Biggest ways this year could go up','Las maneras más grandes de subir este año'))}</h3>
+    <p class="note">${t(L('Switching to the highest option you can afford','Cambiando a la opción más alta que puedes pagar'))}</p>
+    ${ups.length?ups.map(x=>lv(x,'up')).join(''):`<p>${t(L('Already at the highest affordable option everywhere.','Ya está en la opción más alta que puede pagar en todo.'))}</p>`}</div></div>`;
+
+  h+=`<div class="card"><h3>🔁 ${t(L('Try "what if?"','Prueba "¿y si…?"'))}</h3>
+   <p class="note">${t(L('Change income, the power grid, or any choice. Every total on this page updates.','Cambia el ingreso, la red eléctrica o cualquier decisión. Todos los totales de esta página se actualizan.'))}</p>
+   <div class="row"><b>${t(L('Income','Ingreso'))}:</b> <select id="incSel">${[1,2,3,4].map(i=>`<option value="${i}" ${S.income===i?'selected':''} ${i<CH().inc?'disabled':''}>${INC[i].sym} — ${tp(INC[i].lab)}</option>`).join('')}</select></div>
+   <div class="row" style="margin-top:8px"><b>${t(L('Colorado power grid','Red eléctrica de Colorado'))}:</b> <select id="gridSel">
+     <option value="0.435" ${S.grid===0.435?'selected':''}>${tp(L('Today (2024): 0.43 kg CO₂ per kWh','Hoy (2024): 0.43 kg CO₂ por kWh'))}</option>
+     <option value="0.22" ${S.grid===0.22?'selected':''}>${tp(L('Half as much carbon: 0.22 kg per kWh','La mitad de carbono: 0.22 kg por kWh'))}</option>
+     <option value="0.05" ${S.grid===0.05?'selected':''}>${tp(L('Mostly wind & solar: 0.05 kg per kWh','Casi todo viento y sol: 0.05 kg por kWh'))}</option></select></div>
+   <p class="note">${t(L('The grid is a choice made by power companies, lawmakers, and voters — not by one person. You will see why that matters in Part 2.','La red eléctrica la deciden las compañías de luz, los legisladores y los votantes — no una sola persona. En la Parte 2 vas a ver por qué importa.'))}</p>
+   <table><tr><th>${t(L('Choice','Decisión'))}</th><th>${t(L('Your pick','Tu elección'))}</th><th>${t(L('Per year','Por año'))}</th></tr>`+
+   SCENES.map(s=>{ const o=s.opts.find(x=>x.id===S.picks[s.id]); const lk=lockReason(o,c);
+     return `<tr><td>${s.icon} ${t(s.title)}${s.kind==='big'?' ⭐':''}</td><td><select data-s="${s.id}">`+
+     s.opts.map(x=>{const l=lockReason(x,c); return `<option value="${x.id}" ${x.id===o.id?'selected':''} ${l&&x.id!==o.id?'disabled':''}>${tp(lab(x,c))}${l?' 🔒':''}</option>`;}).join('')+
+     `</select>${lk?`<div class="note">${t(L('🔒 Not affordable at this income','🔒 No se puede pagar con este ingreso'))}</div>`:''}</td><td class="num">${fmtT(yearly(s,o,c))}</td></tr>`; }).join('')+
+   `<tr><td>🏛️ ${t(CATS.shared.lab)}</td><td class="note">${t(L('Rough estimate — not a personal choice','Estimación aproximada — no es decisión personal'))}</td><td class="num">${fmtT(SHARED)}</td></tr></table>
+   <div class="row" style="margin-top:12px"><button class="btn ghost" id="replay">↺ ${t(L('Replay the day','Repetir el día'))}</button><button class="btn ghost" id="restart">🔄 ${t(L('Be a different person','Ser otra persona'))}</button></div></div>`;
+
+  h+=`<div class="card" style="border:3px solid var(--vote)"><h3>🗳️ ${t(L('Part 2: Your vote','Parte 2: Tu voto'))}</h3>
+   <p>${t(L('One person\'s choices change a few tons a year. Laws change millions of people\'s choices at once. Next: 10 real ideas politicians have proposed, what each could do, and what it could cost <b>you</b>.',
+   'Las decisiones de una persona cambian unas pocas toneladas al año. Las leyes cambian las decisiones de millones de personas al mismo tiempo. Sigue: 10 ideas reales que han propuesto políticos, lo que cada una podría hacer y lo que te podría costar <b>a ti</b>.'))}</p>
+   <div class="row"><span class="spacer"></span><button class="btn votebtn" id="toPolicy">${t(L('Go to Part 2 →','Ir a la Parte 2 →'))}</button></div></div>`;
+
+  h+=sourcesHTML();
+  app.innerHTML=h;
+  document.getElementById('incSel').onchange=e=>{S.income=+e.target.value; render();};
+  document.getElementById('gridSel').onchange=e=>{S.grid=+e.target.value; render();};
+  app.querySelectorAll('select[data-s]').forEach(el=>el.onchange=()=>{S.picks[el.dataset.s]=el.value; render();});
+  document.getElementById('replay').onclick=()=>{S.step=0; go('scene');};
+  document.getElementById('restart').onclick=()=>{Object.assign(S,{val:null,income:null,home:null,picks:{},grid:0.435,stance:{},agree:{},vote:null}); go('start');};
+  document.getElementById('toPolicy').onclick=()=>go('policy');
+}
+
+/* ---------- Part 2a: policies ---------- */
+function scaleHTML(p){
+  let h='<div class="scale">'; for(let i=1;i<=5;i++) h+=`<span class="s ${i<=p.tier?'f':''}"></span>`;
+  h+=`<b>${t(TIERS[p.tier])}</b><span class="note">&nbsp;· ${t(L(`about ${fmtMt(p.mt)} a year`,`unas ${fmtMt(p.mt)} al año`))} ≈ ${fmtT(perPerson(p.mt))} ${t(L('per American','por persona en EE.UU.'))}</span></div>`;
+  return h + `<div class="note">${t(p.impactNote)}</div>`;
+}
+function impactBox(){
+  const yes=POLICIES.filter(p=>S.stance[p.id]==='yes').map(p=>p.id);
+  const any=POLICIES.filter(p=>S.stance[p.id]==='yes'||S.stance[p.id]==='cheap').map(p=>p.id);
+  const all=POLICIES.map(p=>p.id), mxx=sumMt(all);
+  const best=levers().reduce((a,x)=>a+Math.max(0,x.down),0);
+  const row=(lb,mt,col)=>`<div>${t(lb)}</div><div class="bigbar"><div class="f" style="width:${100*mt/mxx}%;background:${col}"></div><span class="v">${fmtMt(mt)} · ≈ ${fmtT(perPerson(mt))} ${t(L('per person','por persona'))}</span></div>`;
+  return `<div class="card" style="border:3px solid var(--vote)"><h3>📏 ${t(L('Scale of impact','Escala de impacto'))}</h3>`+
+    row(L('Everything you said YES to (any kind of yes)','Todo a lo que dijiste SÍ (cualquier sí)'),sumMt(any),'#a993e3')+
+    row(L('Only what you\'d support EVEN IF IT COSTS YOU','Solo lo que apoyarías AUNQUE TE CUESTE'),sumMt(yes),'#c8bbef')+
+    row(L('All 10 ideas together','Las 10 ideas juntas'),mxx,'#e2dcf3')+
+    `<p>${t(L(`Compare: in Part 1, the most you could cut on your own by switching every choice to the lowest one you could afford was <b>${fmtT(best)}</b> a year.`,
+      `Compara: en la Parte 1, lo más que podías cortar tú solo cambiando cada decisión a la más baja que podías pagar era <b>${fmtT(best)}</b> al año.`))}</p>
+    <p class="note">${t(L('"Per person" = the national cut divided by everyone in the US. These are rough estimates, and the ideas overlap (a carbon fee and a clean electricity rule both clean up power plants), so the real total would be smaller than adding them up.',
+      '"Por persona" = el corte nacional dividido entre todos en EE.UU. Son estimaciones aproximadas, y las ideas se traslapan (un cargo al carbono y una regla de luz limpia limpian las mismas plantas), así que el total real sería menor que sumarlas.'))}</p></div>`;
+}
+function renderPolicy(){
+  const done=POLICIES.filter(p=>S.stance[p.id]).length;
+  let h=`<div class="partbanner"><h2>🗳️ ${t(L('Part 2: Your vote','Parte 2: Tu voto'))}</h2>
+   <p>${t(L('These are real ideas politicians have proposed or passed. For each one, read what it does, how big its impact could be, and what it could cost you. Then decide: would you vote for a candidate who promised it?',
+   'Estas son ideas reales que han propuesto o aprobado los políticos. Para cada una, lee qué hace, qué tan grande podría ser su impacto y lo que te podría costar. Luego decide: ¿votarías por un candidato que la prometiera?'))}</p>
+   <p class="note" style="color:#fff">${t(L('There is no right answer, but you must choose. Every idea has real supporters and real critics.','No hay respuesta correcta, pero tienes que escoger. Cada idea tiene personas reales que la apoyan y que la critican.'))}</p></div>`;
+  POLICIES.forEach((p,i)=>{ const st=S.stance[p.id];
+    h+=`<div class="pol ${st?'done':''}"><h3>${i+1}. ${p.icon} ${t(p.title)}</h3><div>${t(p.does)}</div>
+     <div class="chips"><span class="chip">${t(PAYER[p.payer])}</span></div>
+     <div class="lbl">${t(L('Real example','Ejemplo real'))}</div><div>${t(p.example)}</div>
+     <div class="lbl">${t(L('Impact on US emissions','Impacto en las emisiones de EE.UU.'))}</div>${scaleHTML(p)}
+     <div class="lbl">💸 ${t(L('What it could cost you','Lo que te podría costar'))}</div><div>${t(p.cost)}</div>
+     <div class="pc"><div class="pro"><b>👍 ${t(L('Supporters say','Quienes la apoyan dicen'))}</b><br>${t(p.pro)}</div><div class="con"><b>👎 ${t(L('Critics say','Quienes la critican dicen'))}</b><br>${t(p.con)}</div></div>
+     <div class="lbl">${t(L('Would you vote for a candidate who promised this?','¿Votarías por un candidato que prometiera esto?'))}</div>
+     <div class="stances">${STANCES.map(s=>`<button class="stance ${st===s.id?'on':''}" data-p="${p.id}" data-st="${s.id}">${t(s.lab)}</button>`).join('')}</div></div>`; });
+  h+=impactBox();
+  h+=`<div class="row"><button class="btn ghost" id="back">← ${t(L('Back to my year','Regresar a mi año'))}</button><span class="spacer"></span>
+    <span class="note">${done}/10</span><button class="btn votebtn" id="next" ${done<10?'disabled':''}>${t(L('Next: the big questions →','Sigue: las grandes preguntas →'))}</button></div>`;
+  app.innerHTML=h;
+  app.querySelectorAll('[data-st]').forEach(b=>b.onclick=()=>{ const y=window.scrollY; S.stance[b.dataset.p]=b.dataset.st; render(); window.scrollTo(0,y); });
+  document.getElementById('back').onclick=()=>go('summary');
+  document.getElementById('next').onclick=()=>go('vote');
+}
+
+/* ---------- Part 2b: greater good + candidates ---------- */
+function renderVote(){
+  let h=`<div class="partbanner"><h2>⚖️ ${t(L('Me vs. the greater good','Yo vs. el bien común'))}</h2>
+   <p>${t(L('Climate choices often ask: what am I willing to give up so that other people — now and in the future — are better off? There are no right answers here.',
+   'Las decisiones del clima muchas veces preguntan: ¿qué estoy dispuesto a dejar para que otras personas — ahora y en el futuro — estén mejor? Aquí no hay respuestas correctas.'))}</p></div>`;
+  h+=`<div class="card">`+QUESTIONS.map((q,i)=>`<div class="q"><b>${i+1}. ${t(q.q)}</b><div class="likert">${AGREE.map((a,k)=>`<button class="${S.agree[q.id]===k?'on':''}" data-q="${q.id}" data-k="${k}">${t(a)}</button>`).join('')}</div></div>`).join('')+`</div>`;
+
+  h+=`<div class="card"><h3>🗳️ ${t(L('Election day: three made-up candidates','Día de elecciones: tres candidatos inventados'))}</h3>
+   <p class="note">${t(L('Each candidate\'s plan uses ideas from Part 2. Compare the impact and the cost, then cast your vote.','El plan de cada candidato usa ideas de la Parte 2. Compara el impacto y el costo, y luego vota.'))}</p><div class="grid">`;
+  const mxx=sumMt(POLICIES.map(p=>p.id));
+  for(const cd of CANDS){ const mt=sumMt(cd.plan);
+    h+=`<button class="cand ${S.vote===cd.id?'on':''}" data-c="${cd.id}"><b>${t(cd.name)}</b><div class="quote">${t(cd.says)}</div>
+     <ul>${cd.plan.length?cd.plan.map(id=>{const p=POLICIES.find(x=>x.id===id); return `<li>${p.icon} ${t(p.title)}</li>`;}).join(''):`<li>${t(L('No new climate policies','Ninguna política nueva del clima'))}</li>`}</ul>
+     <div class="lbl" style="margin-top:8px">${t(L('Impact (rough)','Impacto (aproximado)'))}</div>
+     <div class="bigbar"><div class="f" style="width:${100*mt/mxx}%"></div><span class="v">${mt?fmtMt(mt):'0'}</span></div>
+     <div class="note">💸 ${t(cd.costs)}</div></button>`; }
+  h+=`</div></div>`;
+
+  const yes=POLICIES.filter(p=>S.stance[p.id]==='yes'), cheap=POLICIES.filter(p=>S.stance[p.id]==='cheap'), no=POLICIES.filter(p=>S.stance[p.id]==='no');
+  const nm=a=>a.length?a.map(p=>p.icon+' '+t(p.title)).join('<br>'):'—';
+  const vc=S.vote?(false?'':t(CANDS.find(c=>c.id===S.vote).name)):'—';
+  h+=`<div class="card ws"><h3>📝 ${t(L('Part 2 — copy these onto your worksheet','Parte 2 — copia esto en tu hoja de trabajo'))}</h3><table>
+   <tr><th>${t(L('Who I wanted to be · my year','Quién quería ser · mi año'))}</th><td>${VAL().em} ${t(VAL().name)} · <b>${totals().year.toFixed(1)} t</b></td></tr>
+   <tr><th>✅ ${t(L('Yes, even if it costs me','Sí, aunque me cueste'))}</th><td>${nm(yes)}</td></tr>
+   <tr><th>🟡 ${t(L('Yes, only if cheap','Sí, solo si es barato'))}</th><td>${nm(cheap)}</td></tr>
+   <tr><th>❌ ${t(L('No','No'))}</th><td>${nm(no)}</td></tr>
+   <tr><th>${t(L('Impact of my "yes" votes','Impacto de mis votos "sí"'))}</th><td class="num">${fmtMt(sumMt([...yes,...cheap].map(p=>p.id)))}</td></tr>
+   <tr><th>${t(L('Impact if I only count "even if it costs me"','Impacto contando solo "aunque me cueste"'))}</th><td class="num">${fmtMt(sumMt(yes.map(p=>p.id)))}</td></tr>`+
+   QUESTIONS.map((q,i)=>`<tr><th>${t(L('Question','Pregunta'))} ${i+1}</th><td>${S.agree[q.id]!=null?t(AGREE[S.agree[q.id]]):'—'}</td></tr>`).join('')+
+   `<tr><th>${t(L('My vote','Mi voto'))}</th><td><b>${vc}</b></td></tr></table></div>`;
+
+  h+=`<div class="row"><button class="btn ghost" id="back">← ${t(L('Back to the 10 ideas','Regresar a las 10 ideas'))}</button><span class="spacer"></span>
+   <button class="btn votebtn" id="toEnd" ${Object.keys(S.agree).length<QUESTIONS.length||!S.vote?'disabled':''}>${t(L('What does it all add up to? →','¿Cuánto suma todo? →'))}</button></div>
+   ${Object.keys(S.agree).length<QUESTIONS.length||!S.vote?`<p class="note" style="text-align:right">${t(L('Answer all 6 statements and vote to continue.','Contesta las 6 frases y vota para seguir.'))}</p>`:''}`;
+  h+=sourcesHTML();
+  app.innerHTML=h;
+  document.getElementById('toEnd').onclick=()=>go('end');
+  app.querySelectorAll('[data-q]').forEach(b=>b.onclick=()=>{const y=window.scrollY; S.agree[b.dataset.q]=+b.dataset.k; render(); window.scrollTo(0,y);});
+  app.querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>{const y=window.scrollY; S.vote=b.dataset.c; render(); window.scrollTo(0,y);});
+  document.getElementById('back').onclick=()=>go('policy');
+}
+
+/* ---------- The end: small alone, big together ---------- */
+function yearAtGrid(g){ const o=S.grid; S.grid=g; const y=totals().year; S.grid=o; return y; }
+function renderEnd(){
+  const c=ctx(), T=totals();
+  const ch=SCENES.map(s=>{ const o=s.opts.find(x=>x.id===S.picks[s.id]); return {s,o,y:yearly(s,o,c)}; }).sort((a,b)=>b.y-a.y);
+  const choicesT=ch.reduce((a,x)=>a+x.y,0), top3=ch.slice(0,3), small=ch.slice(-8);
+  const pct=Math.round(100*top3.reduce((a,x)=>a+x.y,0)/choicesT), smallT=small.reduce((a,x)=>a+x.y,0);
+  const cleanDrop=T.year-yearAtGrid(0.05);
+  const best=levers().reduce((a,x)=>a+Math.max(0,x.down),0);
+  const togetherMt=best*US_POP/1e6;
+  const likeYouMt=(US_AVG-T.year)*US_POP/1e6;
+  const num=(n,lab)=>`<div class="impact">${n}</div><div class="note">${t(lab)}</div>`;
+  let h=`<div class="partbanner"><h2>🌍 ${t(L('Small alone, big together','Pequeño solo, grande juntos'))}</h2>
+   <p>${t(L('You lived one year as the person you want to be, and you voted. Here is what your own numbers say.','Viviste un año como la persona que quieres ser, y votaste. Esto es lo que dicen tus propios números.'))}</p></div>`;
+
+  h+=`<div class="card"><h3>1. ${t(L('Not all choices are equal','No todas las decisiones pesan igual'))}</h3>
+   ${num(pct+'%',L('of your choices\' carbon came from just your top 3 choices (out of 16)','del carbono de tus decisiones vino de solo tus 3 decisiones más grandes (de 16)'))}
+   <table>${top3.map(x=>`<tr><td>${x.s.icon} ${t(x.s.title)} → ${t(lab(x.o,c))}</td><td class="num">${fmtT(x.y)}</td></tr>`).join('')}</table>
+   <p>${t(L(`Your 8 smallest choices added up to only <b>${fmtT(smallT)}</b> together. If you want your effort to count, spend it on your biggest choices — usually where you live, how you get around, flying, and what you eat.`,
+     `Tus 8 decisiones más pequeñas sumaron solo <b>${fmtT(smallT)}</b> juntas. Si quieres que tu esfuerzo cuente, ponlo en tus decisiones más grandes — normalmente dónde vives, cómo te mueves, volar y lo que comes.`))}</p></div>`;
+
+  h+=`<div class="card"><h3>2. ${t(L('Part of your footprint is not yours to control','Parte de tu huella no la controlas tú'))}</h3>
+   ${num(fmtT(SHARED),L(`of your ${T.year.toFixed(1)} t is shared: roads, schools, hospitals, government`,`de tus ${T.year.toFixed(1)} t es compartido: calles, escuelas, hospitales, gobierno`))}
+   <p>${t(L(`And if Colorado's power grid ran mostly on wind and solar, your year would drop by <b>${fmtT(cleanDrop)}</b> without you changing a single choice. Nobody can fix these alone. This is the part that laws and votes change.`,
+     `Y si la red eléctrica de Colorado funcionara casi toda con viento y sol, tu año bajaría <b>${fmtT(cleanDrop)}</b> sin que cambiaras ni una decisión. Nadie puede arreglar esto solo. Esta es la parte que cambian las leyes y los votos.`))}</p></div>`;
+
+  h+=`<div class="card"><h3>3. ${t(L('One footprint and one vote work the same way','Una huella y un voto funcionan igual'))}</h3>
+   <div class="cols"><div>${num(fmtT(best),L('the most you could cut on your own in a year','lo más que podrías cortar tú solo en un año'))}</div>
+   <div>${num(fmtMt(togetherMt),L('if everyone in the US made your same changes','si todos en EE.UU. hicieran tus mismos cambios'))}</div></div>
+   <p>${t(L(`Alone, ${fmtT(best)} is a tiny part of the ${fmtMt(6300)} the US puts out each year. Multiplied by 340 million people, it is ${togetherMt>=1000?'as big as':'compared to'} the biggest laws in Part 2 (about 1 billion t each). ${likeYouMt>0?`If everyone lived the way you did this year, US emissions would drop by about <b>${fmtMt(likeYouMt)}</b>.`:`If everyone lived the way you did this year, US emissions would <b>rise</b> by about <b>${fmtMt(-likeYouMt)}</b>.`}`,
+     `Solo, ${fmtT(best)} es una parte pequeñita de las ${fmtMt(6300)} que suelta EE.UU. cada año. Multiplicado por 340 millones de personas, es ${togetherMt>=1000?'tan grande como':'comparable con'} las leyes más grandes de la Parte 2 (como 1 mil millones de t cada una). ${likeYouMt>0?`Si todos vivieran como tú este año, las emisiones de EE.UU. bajarían unas <b>${fmtMt(likeYouMt)}</b>.`:`Si todos vivieran como tú este año, las emisiones de EE.UU. <b>subirían</b> unas <b>${fmtMt(-likeYouMt)}</b>.`}`))}</p>
+   <p>${t(L('Voting works the same way. One vote almost never decides an election, but every election is decided by votes added together. A law is one way to get millions of people to make a change at the same time.',
+     'Votar funciona igual. Un voto casi nunca decide una elección, pero toda elección se decide con votos sumados. Una ley es una forma de que millones de personas hagan un cambio al mismo tiempo.'))}</p></div>`;
+
+  h+=`<div class="card" style="border:3px solid var(--vote)"><h3>✏️ ${t(L('Your turn','Tu turno'))}</h3>
+   <p>${t(L('Finish this sentence on your worksheet, and use one of your numbers:','Termina esta frase en tu hoja de trabajo, y usa uno de tus números:'))}</p>
+   <p class="impact" style="font-size:1.15rem">${t(L('"The biggest thing I can do about climate change is ______, because ______."','"Lo más grande que puedo hacer sobre el cambio climático es ______, porque ______."'))}</p>
+   <p class="note">${t(L('For your worksheet:','Para tu hoja de trabajo:'))}</p><table>
+   <tr><th>${t(L('Most I could cut on my own','Lo más que podía cortar yo solo'))}</th><td class="num">${fmtT(best)}</td></tr>
+   <tr><th>${t(L('If everyone in the US made my changes','Si todos en EE.UU. hicieran mis cambios'))}</th><td class="num">${fmtMt(togetherMt)}</td></tr></table></div>`;
+
+  h+=`<div class="row"><button class="btn ghost" id="back">← ${t(L('Back to my vote','Regresar a mi voto'))}</button><span class="spacer"></span>
+   <button class="btn ghost" id="restart">🔄 ${t(L('Start over as a different person','Empezar de nuevo como otra persona'))}</button></div>`;
+  h+=sourcesHTML();
+  app.innerHTML=h;
+  document.getElementById('back').onclick=()=>go('vote');
+  document.getElementById('restart').onclick=()=>{Object.assign(S,{val:null,income:null,home:null,picks:{},grid:0.435,stance:{},agree:{},vote:null}); go('start');};
+}
+
+function sourcesHTML(){
+  const src=[
+   ['EPA — Greenhouse Gas Emissions from a Typical Passenger Vehicle (400 g CO₂/mile; 8,887 g CO₂/gallon)','https://www.epa.gov/greenvehicles/greenhouse-gas-emissions-typical-passenger-vehicle'],
+   ['EIA — Colorado Electricity Profile 2024 (958 lb CO₂/MWh ≈ 0.43 kg/kWh)','https://www.eia.gov/electricity/state/colorado/'],
+   ['Our World in Data / Poore & Nemecek (2018) — Greenhouse gas emissions per kg of food','https://ourworldindata.org/grapher/ghg-per-kg-poore'],
+   ['Our World in Data — Carbon footprint of travel per kilometer (bus, flights, bike)','https://ourworldindata.org/travel-carbon-footprint'],
+   ['Rail Passengers Association — intercity rail vs. flying per passenger-mile','https://railpassengers.org/happening-now/news/blog/ride-a-train-save-the-planet'],
+   ['METRO Magazine — intercity bus emissions per passenger-mile','https://www.metro-magazine.com/news/study-reveals-most-eco-friendly-way-to-travel'],
+   ['IEA — The carbon footprint of streaming video (36 g CO₂ per hour)','https://www.iea.org/commentaries/the-carbon-footprint-of-streaming-video-fact-checking-the-headlines'],
+   ['EPA — Household Carbon Footprint Calculator assumptions (laundry, natural gas)','https://www.epa.gov/ghgemissions/assumptions-and-references-household-carbon-footprint-calculator'],
+   ['RMI — Heat pumps vs. gas furnaces by state','https://rmi.org/its-time-to-incentivize-residential-heat-pumps/'],
+   ['SWEEP — Benefits of heat pumps for Colorado homes','https://www.swenergy.org/heat-pump-study-2022-2/'],
+   ['Deloitte — Environmental impact of smartphones (most carbon from manufacturing)','https://www2.deloitte.com/us/en/insights/industry/technology/technology-media-and-telecom-predictions/2022/environmental-impact-smartphones.html'],
+   ['University of Michigan CSS — Carbon Footprint Factsheet (clothing, US footprint)','https://css.umich.edu/publications/factsheets/sustainability-indicators/carbon-footprint-factsheet'],
+   ['UNCCD — Levi\'s 501 jeans ≈ 33.4 kg CO₂e','https://www.unccd.int/resources/unccd-library/can-fashion-ever-be-sustainable'],
+   ['Our World in Data — United States profile (17.5 t CO₂e per person, 2024)','https://ourworldindata.org/co2/country/united-states'],
+   ['Scientific American / World Inequality Report — world average 6.6 t; ~1.1 t for 1.5 °C','https://www.scientificamerican.com/article/rich-americans-have-higher-carbon-footprints-than-other-wealthy-people/'],
+   ['Part 2 — EPA — US greenhouse gas inventory (6,343 million t CO₂e in 2022)','https://www.epa.gov/ghgemissions/inventory-us-greenhouse-gas-emissions-and-sinks'],
+   ['Part 2 — Brookings — carbon price scenarios ($50/t: 26–47% below 2005 by 2030)','https://www.brookings.edu/wp-content/uploads/2019/05/ES_20190507_Morris_CarbonPricing.pdf'],
+   ['Part 2 — Columbia CGEP — about 1¢ per gallon of gas for each $1 per ton','https://www.energypolicy.columbia.edu/wp-content/uploads/2018/07/CGEP_SummaryOfCarbonTaxModeling.pdf'],
+   ['Part 2 — Government of Canada — consumer carbon price removed April 1, 2025','https://www.canada.ca/en/department-finance/news/2025/03/removing-the-consumer-carbon-price-effective-april-1-2025.html'],
+   ['Part 2 — Harvard C-CHANGE — 80% clean electricity by 2030 (~30 billion t avoided)','https://www.hsph.harvard.edu/c-change/news/eighty-percent-clean-electricity-generates-large-benefits/'],
+   ['Part 2 — EDF — Clean electricity standard (Xcel Energy 80% by 2030)','https://edf.org/content/clean-electricity-standard'],
+   ['Part 2 — EPA — Rescission of vehicle greenhouse gas standards (Feb. 2026)','https://www.epa.gov/system/files/documents/2026-02/420f26002.pdf'],
+   ['Part 2 — S&P Global — EDF estimate of 7.5–18 billion t added by 2055','https://www.spglobal.com/market-intelligence/en/news-insights/articles/2026/2/us-epa-s-tack-for-repealing-endangerment-rule-hinges-on-legal-case-not-science-98625723'],
+   ['Part 2 — Oil & Gas Journal — Congress repeals methane fee (EPA: 34 million t CO₂e through 2035)','https://www.ogj.com/general-interest/government/article/55272282/congress-kills-biden-era-methane-fee'],
+   ['Part 2 — Colorado Legislative Council — Climate Superfund laws (Vermont, New York)','https://content.leg.colorado.gov/sites/default/files/r25-504-superfund-laws-accessible.pdf'],
+   ['Part 2 — Sierra Club — New York Superfund law seeks $75 billion over 25 years','https://www.sierraclub.org/sierra/making-oil-companies-pay'],
+   ['Part 2 — Kiplinger — Federal EV tax credit ended Sept. 30, 2025','https://kiplinger.com/taxes/ev-tax-credit'],
+   ['Part 2 — EnergySage — Heat pump credit (25C) ended after 2025','https://www.energysage.com/news/hr1-ending-clean-energy-tax-credits/'],
+   ['Part 2 — CREDS / Possible — 12% of Americans take 66% of flights','https://www.creds.ac.uk/publications/elite-status-global-inequalities-in-flying/'],
+   ['Part 2 — Phys.org / Nature (2018) — ending fossil fuel subsidies cuts emissions 1–5%','https://phys.org/news/2018-02-axing-fossil-fuel-subsidies-scant.html'],
+   ['Part 2 — Scientific American — the case that subsidy removal matters more','https://www.scientificamerican.com/blog/observations/fossil-fuel-subsidies-must-end/'],
+   ['Part 2 — CDPHE — Colorado building performance standards (7% by 2026, 20% by 2030)','https://cdphe.colorado.gov/air-pollution/building-performance-standard-rule'],
+   ['Part 2 — NRDC — Buildings are ~20% of Colorado emissions','https://www.nrdc.org/bio/alejandra-mejia-cunningham/colorado-makes-buildings-more-livable-less-polluting'],
+   ['Part 2 — Rocky Mountain PBS — Zero Fare for Better Air research (ridership +15–20%)','https://www.rmpbs.org/news/science-environment/rtd-zero-fare-better-air-policy-research'],
+   ['Part 2 — RTD — first zero-fare month cost about $10.3 million','https://www.rtd-denver.com/community/news/2022/rtd-submits-zero-fare-better-air-final-report-to-the-state']
+  ];
+  return `<div class="card"><details><summary><b>📚 ${t(L('Where do these numbers come from?','¿De dónde vienen estos números?'))}</b></summary>
+   <ul class="src">${src.map(s=>`<li><a href="${s[1]}" target="_blank" rel="noopener">${s[0]}</a></li>`).join('')}</ul>
+   <p class="note">${t(L('All numbers are estimates and real values vary a lot. Some are calculated for this activity from the sources above: showers and laundry use typical water and energy amounts; meals use typical serving sizes (beef uses 60 kg CO₂e per kg, a middle value); home heating assumes a typical Front Range house (apartments ≈ 45% of a house; the mountain house ≈ 1.8× a regular house); "shared" (3 t) is a rough estimate of roads, schools, hospitals, and government that every US resident carries; private jet and "lots of shopping" are rough estimates. In Part 2, the impact numbers for tax credits, the frequent flyer tax, ending subsidies, building rules, and free transit are rough classroom estimates, not results of one study. Policy status is as of late 2026.',
+   'Todos los números son estimaciones y los valores reales varían mucho. Algunos se calcularon para esta actividad con las fuentes de arriba: las duchas y la lavandería usan cantidades típicas de agua y energía; las comidas usan porciones típicas (la carne de res usa 60 kg CO₂e por kg, un valor medio); la calefacción supone una casa típica del Front Range (apartamentos ≈ 45% de una casa; la casa en las montañas ≈ 1.8× una casa normal); "compartido" (3 t) es una estimación aproximada de calles, escuelas, hospitales y gobierno que lleva cada residente de EE.UU.; el jet privado y "mucha ropa" son estimaciones aproximadas. En la Parte 2, los números de impacto de los créditos de impuestos, el impuesto a los que vuelan mucho, quitar subsidios, las reglas de edificios y el transporte gratis son estimaciones aproximadas para la clase, no resultados de un solo estudio. El estado de cada política es de finales de 2026.'))}</p></details></div>`;
+}
+
+document.querySelectorAll('.langs button').forEach(b=>b.onclick=()=>{S.lang=b.dataset.l; render();});
+render();
+</script>
+</body>
+</html>
