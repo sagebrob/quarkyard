@@ -167,6 +167,7 @@ function tp(o){ if(typeof o==='string') return o; if(S.lang==='en') return o.en;
 /* ============ NUMBERS ============ */
 const GAS_CAR = 0.40;      // kg CO2 per mile, EPA typical passenger vehicle
 const BUS = 0.17;          // kg CO2e per passenger-mile (OWID: 105 g/km)
+const RAIL = 0.077;        // kg CO2 per passenger-mile, US rail transit avg 0.17 lb (CBO 2022)
 const BIKE = 0.05;         // kg CO2e per mile (food energy, OWID 16-50 g/km)
 const IC_BUS = 0.068;      // intercity bus, 0.15 lb per passenger-mile
 const TRAIN = 0.177;       // US intercity rail, 177 g per passenger-mile
@@ -316,11 +317,16 @@ const SCENES = [
    {id:'alone', inc:1, cost:'more', label:c=> c.vf==null ? L('Rideshare (Uber/Lyft) by yourself','Uber/Lyft tú solo') : L('Drive alone in your vehicle','Manejar solo en tu vehículo'),
      v:c=> c.vf==null ? c.R*GAS_CAR*1.5 : c.R*c.vf, desc:c=> c.vf==null ? L('Driver also drives empty to get you','El chofer también maneja vacío para recogerte') : null},
    {id:'carpool', inc:1, cost:'save', label:L('Carpool with 2 coworkers','Compartir carro con 2 compañeros'), v:c=>c.R*c.carF/3},
-   {id:'bus', inc:1, cost:'save', label:L('Bus or light rail','Autobús o tren ligero'), desc:c=> c.ch.oneWay>25 ? L('Few buses run this far out','Pocos autobuses llegan tan lejos') : null, v:c=>c.R*BUS},
-   {id:'bike', inc:1, cost:'save', label:L('Bike or walk','Bici o caminar'), desc:c=> c.ch.oneWay>10 ? L('That is a long ride!','¡Es un viaje largo!') : null, v:c=>c.R*BIKE}
+   {id:'rail', inc:1, cost:'save', label:L('Light rail (RTD train)','Tren ligero (RTD)'), desc:c=> c.ch.oneWay>25 ? L('Runs on electricity · few trains go this far out','Funciona con electricidad · pocos trenes llegan tan lejos') : L('Runs on electricity','Funciona con electricidad'), v:c=>c.R*RAIL*c.G/0.435},
+   {id:'bus', inc:1, cost:'save', label:L('City bus','Autobús de la ciudad'),
+     desc:c=>{ const alone = c.vf==null ? c.R*GAS_CAR*1.5 : c.R*c.vf;
+       if(c.R*BUS > alone) return L('Your seat\'s share of the bus looks big when buses run half-empty. But the bus runs its route whether or not you ride, so one more rider adds almost nothing — and more riders shrink everyone\'s share.','Tu parte del autobús se ve grande cuando los autobuses van medio vacíos. Pero el autobús hace su ruta aunque no subas, así que un pasajero más casi no agrega nada — y más pasajeros hacen más pequeña la parte de todos.');
+       return c.ch.oneWay>25 ? L('Few buses run this far out','Pocos autobuses llegan tan lejos') : null; },
+     v:c=>c.R*BUS},
+   {id:'bike', inc:1, cost:'save', label:L('Bike or walk','Bici o caminar'), need:c=> c.ch.oneWay>15 ? L('Too far for most people','Demasiado lejos para la mayoría') : null, v:c=>c.R*BIKE}
   ],
-  fact:L('A bus burns more fuel than a car, but it carries many people, so each rider\'s share is smaller. Biking still has a tiny footprint — the food your body burns for energy.',
-         'Un autobús quema más combustible que un carro, pero lleva a muchas personas, así que la parte de cada pasajero es más pequeña. Andar en bici todavía tiene una huella pequeñita — la comida que tu cuerpo quema como energía.')},
+  fact:L('A bus burns more fuel than a car, so each rider\'s share depends on how full it is: a full bus beats any car, a nearly empty one does not. Light rail runs on electricity, so it gets cleaner as the grid gets cleaner. Biking still has a tiny footprint — the food your body burns for energy.',
+         'Un autobús quema más combustible que un carro, así que la parte de cada pasajero depende de qué tan lleno va: un autobús lleno gana a cualquier carro, uno casi vacío no. El tren ligero funciona con electricidad, así que se vuelve más limpio cuando la red eléctrica se limpia. Andar en bici todavía tiene una huella pequeñita — la comida que tu cuerpo quema como energía.')},
 
  {id:'drink', kind:'day', cat:'food', time:'10:00 AM', icon:'🥤', times:365,
   title:L('Break-time drink','Bebida del descanso'), prompt:c=>L('You get a break. What do you drink?','Tienes un descanso. ¿Qué tomas?'),
@@ -952,6 +958,7 @@ function sourcesHTML(){
    ['Our World in Data / Poore & Nemecek (2018) — Greenhouse gas emissions per kg of food','https://ourworldindata.org/grapher/ghg-per-kg-poore'],
    ['Our World in Data — Carbon footprint of travel per kilometer (bus, flights, bike)','https://ourworldindata.org/travel-carbon-footprint'],
    ['Rail Passengers Association — intercity rail vs. flying per passenger-mile','https://railpassengers.org/happening-now/news/blog/ride-a-train-save-the-planet'],
+   ['US DOT / CBO (2022) — rail transit 0.17 lb CO₂ per passenger-mile; transit buses average 0.95 lb because they often run partly empty','https://www.transportation.gov/sites/dot.gov/files/2024-10/Intercity%20Buses%20PDF%20%282%29.pdf'],
    ['METRO Magazine — intercity bus emissions per passenger-mile','https://www.metro-magazine.com/news/study-reveals-most-eco-friendly-way-to-travel'],
    ['IEA — The carbon footprint of streaming video (36 g CO₂ per hour)','https://www.iea.org/commentaries/the-carbon-footprint-of-streaming-video-fact-checking-the-headlines'],
    ['EPA — Household Carbon Footprint Calculator assumptions (laundry, natural gas)','https://www.epa.gov/ghgemissions/assumptions-and-references-household-carbon-footprint-calculator'],
