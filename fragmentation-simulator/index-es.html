@@ -1,0 +1,814 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<link rel="icon" href="/favicon.ico" sizes="48x48">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Simulación de fragmentación del hábitat</title>
+<style>
+:root{
+  --ink:#303B39; --muted:#5f6368; --line:#d6d6d6; --bg:#F5F5EF; --card:#fff; --soft:#f1f1ef;
+  --habitat:#cfe3c4; --habitatB:#7fa36e; --road:#8a8a85; --mine:#1a73e8;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);
+  font-family:Calibri,Carlito,"Segoe UI",system-ui,-apple-system,sans-serif;font-size:17px;line-height:1.45}
+.wrap{max-width:1080px;margin:0 auto;padding:20px 16px 40px}
+header{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;border-bottom:3px solid var(--ink);padding-bottom:10px;margin-bottom:16px}
+.kicker{font-size:13px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+h1{margin:2px 0 0;font-size:28px;line-height:1.15}
+.lang{flex:none;border:1.5px solid var(--ink);border-radius:999px;padding:5px 14px;color:var(--ink);text-decoration:none;font-weight:700;font-size:15px}
+.lang:hover{background:var(--ink);color:#fff}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px 16px;margin-bottom:14px}
+h2{font-size:19px;margin:0 0 8px}
+h3{font-size:15px;margin:12px 0 6px;text-transform:uppercase;letter-spacing:.05em;color:var(--muted)}
+p{margin:0 0 8px}
+.intro{font-size:18px;margin:0}
+.top{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.legend{list-style:none;margin:8px 0 0;padding:0;display:grid;grid-template-columns:repeat(3,auto);gap:6px 14px;justify-content:start}
+.legend li{display:flex;align-items:center;gap:6px;font-weight:700}
+.terms{margin:0;padding-left:18px}
+.terms li{margin-bottom:4px}
+svg.bead{width:22px;height:22px;flex:none;display:block}
+.s1grid{display:grid;grid-template-columns:1.3fr 1fr;gap:14px;align-items:start}
+.map{width:100%;height:auto;display:block;border-radius:8px}
+.pool{display:flex;flex-wrap:wrap;gap:2px;padding:8px;border:2px solid var(--ink);border-radius:0 0 14px 14px;border-top-width:4px;background:#fafaf7;max-width:340px}
+.pool svg.bead{width:18px;height:18px}
+.pool .taken{opacity:.15}
+.poolLabel{font-weight:700;font-size:15px;margin:0 0 4px}
+button{font:inherit;font-weight:700;border-radius:8px;padding:9px 16px;cursor:pointer;border:2px solid var(--ink);background:var(--ink);color:#fff}
+button:disabled{opacity:.4;cursor:not-allowed}
+.btn-line{background:#fff;color:var(--ink)}
+.controls{position:sticky;top:0;z-index:5;display:flex;flex-wrap:wrap;align-items:center;gap:10px;background:var(--ink);color:#fff;border-radius:10px;padding:10px 14px;margin-bottom:14px}
+.controls button{border-color:#fff}
+.controls .btn-main{background:#fff;color:var(--ink)}
+.controls .btn-alt{background:transparent;color:#fff}
+.die{display:flex;align-items:center;gap:8px;margin-left:auto}
+.dieface{width:46px;height:46px;background:#fff;color:var(--ink);display:grid;place-items:center;font-size:24px;font-weight:700;clip-path:polygon(50% 0,100% 100%,0 100%);padding-top:14px}
+.dieface.rolling{animation:shake .35s}
+@keyframes shake{25%{transform:rotate(-14deg)}75%{transform:rotate(14deg)}}
+@media (prefers-reduced-motion:reduce){.dieface.rolling{animation:none}}
+.gen{font-weight:700}
+.pressures{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:8px;margin:8px 0}
+.pressures label{display:flex;gap:8px;align-items:flex-start;border:2px solid var(--line);border-radius:8px;padding:8px 10px;cursor:pointer;background:#fff}
+.pressures label:has(input:checked){border-color:var(--ink);background:var(--soft)}
+.pressures label.off{opacity:.5;cursor:not-allowed}
+.pressures input{margin-top:5px}
+.pressures .pn{font-weight:700;display:block}
+.pressures .pr{font-size:14px;color:var(--muted)}
+.rules{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:8px}
+.rule{border-left:4px solid var(--ink);background:var(--soft);padding:6px 10px;border-radius:0 6px 6px 0;font-size:15.5px}
+.rule b{display:block}
+.note{font-size:15px;color:var(--muted)}
+.msg{min-height:2.4em;margin:8px 0 0;padding:8px 10px;border-left:4px solid var(--ink);background:var(--soft);font-size:16px;border-radius:0 6px 6px 0}
+.msg.alert{border-left-color:#c62828;background:#fbe9e7}
+.breed{display:flex;flex-wrap:wrap;gap:16px;align-items:center;margin-top:10px}
+.breed .who{text-align:center;font-size:14px;color:var(--muted);font-weight:700}
+.pan{display:inline-flex;gap:2px;padding:3px 4px;border:1.5px solid #b9b9b4;border-radius:12px;background:#fff;align-items:center;position:relative}
+.pan svg.bead{width:16px;height:16px}
+.pan.big{padding:6px 8px;border-width:2px;border-color:var(--ink);border-radius:16px}
+.pan.big svg.bead{width:28px;height:28px}
+.pan.new{border-color:var(--mine);box-shadow:0 0 0 2px #cfe0fb}
+.pan.single{border-style:dashed}
+.punnett{border-collapse:collapse;font-size:14px;width:auto}
+.punnett td,.punnett th{border:1.5px solid var(--ink);width:62px;height:46px;text-align:center;padding:2px}
+.punnett th{background:var(--soft);font-weight:700;border-color:var(--line)}
+.punnett th.corner{border:0;background:none}
+.punnett td .n{display:block;font-size:12px;color:var(--muted)}
+.punnett td.hit{background:#e3eefc;outline:3px solid var(--mine);outline-offset:-3px}
+.punnett td .cell{display:inline-flex;gap:2px}
+.punnett td svg.bead{width:18px;height:18px}
+.arrow{font-size:26px;color:var(--muted)}
+.breedText{flex:1;min-width:220px}
+.breedText p{margin:0 0 4px}
+.gens{display:grid;gap:8px;margin-top:6px}
+.genrow{border-top:1px solid var(--line);padding-top:6px}
+.genrow .gl{font-size:14px;font-weight:700;color:var(--muted);margin-bottom:4px}
+.genrow .pans{display:flex;flex-wrap:wrap;gap:4px}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th,td{border:1px solid var(--line);padding:4px 6px;text-align:center}
+thead th{background:var(--ink);color:#fff;font-weight:700}
+thead th .hd{display:inline-flex;align-items:center;gap:4px;justify-content:center}
+thead th svg.bead{width:16px;height:16px}
+tbody th{text-align:left;font-weight:700;background:#fafaf8}
+tbody tr.mine th,tbody tr.mine td{background:#eef4fd}
+tbody tr.whole th,tbody tr.whole td{background:#f3f3f1;font-weight:700}
+td.zero{color:#a33;font-weight:700}
+td .f{display:block;font-size:13px;color:var(--muted)}
+.tablewrap{overflow-x:auto}
+.empty{color:var(--muted);font-style:italic}
+.graphhead{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin-top:12px}
+.graphhead h3{margin:0}
+select{font:inherit;padding:4px 8px;border-radius:6px;border:1.5px solid var(--ink)}
+svg.graph{width:100%;height:auto;display:block;max-width:760px;margin:6px auto 0}
+.hidden{display:none !important}
+footer{font-size:14px;color:var(--muted);border-top:1px solid var(--line);padding-top:10px;margin-top:6px}
+@media (max-width:820px){.top,.s1grid{grid-template-columns:1fr}.die{margin-left:0}}
+@media (max-width:600px){.controls{display:grid;grid-template-columns:1fr 1fr;gap:6px;padding:8px}.controls button{font-size:14px;padding:6px 8px;line-height:1.2}.controls .die{grid-column:1/-1;justify-content:center}.dieface{width:36px;height:36px;font-size:19px;padding-top:11px}.graphwrap svg.graph{min-width:540px}}
+@media (max-width:480px){h1{font-size:23px}.intro{font-size:17px}button{padding:8px 11px}.legend{grid-template-columns:repeat(2,auto)}.punnett td,.punnett th{width:50px}}
+</style>
+<!-- Google Analytics -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-2LYLBJ9L8Y"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+  gtag('config', 'G-2LYLBJ9L8Y');
+</script>
+<!-- Microsoft Clarity -->
+<script type="text/javascript">
+  (function(c,l,a,r,i,t,y){
+    c[a]=c[a]||function(){(c[a].q=c[a].q||[]).push(arguments)};
+    t=l.createElement(r);t.async=1;t.src="https://www.clarity.ms/tag/"+i;
+    y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y);
+  })(window, document, "clarity", "script", "wwvhuvt2g0");
+</script>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <div>
+    <div class="kicker">Biología · Unidad de selección natural · Lección 8</div>
+    <h1>Simulación de fragmentación del hábitat</h1>
+  </div>
+  <a class="lang" href="index.html" hreflang="en">English</a>
+</header>
+
+<div class="card"><p class="intro">Antes, las panteras de Florida vivían en un hábitat grande. Las autopistas y los edificios nuevos lo dividieron en parches pequeños, y las panteras no pueden cruzar de un parche a otro. En esta simulación, usted sigue un parche pequeño de panteras durante varias generaciones. Observe qué pasa con los alelos en una población pequeña.</p></div>
+
+<div class="top">
+  <div class="card">
+    <h2>Clave: los 6 alelos</h2>
+    <p>Cada cuenta es un alelo del mismo gen. Cada pantera tiene 2 alelos. La población grande empezó con 6 alelos diferentes.</p>
+    <ul class="legend" id="legend"></ul>
+  </div>
+  <div class="card">
+    <h2>Palabras clave</h2>
+    <ul class="terms"><li><b>Acervo genético (gene pool):</b> todos los alelos de una población.</li><li><b>Frecuencia alélica (allele frequency):</b> la fracción de todos los alelos que son de un tipo. Frecuencia alélica = número de ese alelo ÷ número total de alelos.</li><li><b>Diversidad genética (genetic diversity):</b> cuántos alelos diferentes tiene una población.</li></ul>
+  </div>
+</div>
+
+<section class="card" id="s1">
+  <h2>1. El hábitat y el acervo genético</h2>
+  <div class="s1grid">
+    <div id="map"></div>
+    <div>
+      <p id="s1text">Antes de las autopistas, todas las panteras compartían un acervo genético de 120 alelos, 20 de cada color. Cada frecuencia alélica era 20 ÷ 120 = 0.17.</p>
+      <p class="poolLabel">Acervo genético: 120 alelos</p>
+      <div class="pool" id="pool" role="img" aria-label="Acervo genético: 120 alelos"></div>
+      <p style="margin-top:10px"><button id="fragment">Fragmentar el hábitat</button></p>
+    </div>
+  </div>
+</section>
+
+<section class="card hidden" id="s2">
+  <h2>2. Generación 1 en cada parche</h2>
+  <p>Cada celda muestra el número de ese alelo y su frecuencia alélica. Una raya (–) significa que ese alelo falta en esa población.</p>
+  <div class="tablewrap"><table id="gen1"></table></div>
+</section>
+
+<section class="card hidden" id="s3">
+  <h2>3. Elija una presión de selección</h2>
+  <p>Una presión de selección cambia cuántas crías tiene cada pareja. Elija una para empezar. Puede cambiarla entre generaciones. La tabla de datos anota cuál usó.</p>
+  <div class="pressures" id="pressures" role="radiogroup" aria-label="3. Elija una presión de selección"></div>
+  <div class="rules">
+    <div class="rule"><b>Regla A</b>Los dos padres tienen amarillo: 3 crías. Un padre tiene amarillo: 2 crías. Ninguno tiene amarillo: 1 cría.</div>
+    <div class="rule"><b>Regla B</b>Los dos padres tienen rojo: 1 cría. Un padre tiene rojo: 2 crías. Ninguno tiene rojo: 3 crías.</div>
+    <div class="rule"><b>Sin regla</b>Cada pareja tiene 2 crías.</div>
+  </div>
+  <p class="note" style="margin-top:6px">“Tiene amarillo” o “tiene rojo” significa que la pantera tiene por lo menos 1 alelo de ese color.</p>
+</section>
+
+<div class="controls hidden" id="controls" role="group" aria-label="4. Su parche: la siguiente generación">
+  <button id="baby" class="btn-main">Siguiente cría</button>
+  <button id="finish" class="btn-alt">Terminar esta generación</button>
+  <button id="car" class="btn-alt">Un carro atropella a una pantera</button>
+  <button id="reset" class="btn-alt">Empezar de nuevo</button>
+  <div class="die">
+    <span class="gen">Generación <span id="genNum">1</span></span>
+    <span>Dado de 4 caras:</span>
+    <div class="dieface" id="dieface" aria-live="polite">–</div>
+  </div>
+</div>
+
+<section class="card hidden" id="s4">
+  <h2>4. Su parche: la siguiente generación</h2>
+  <p>Cada pantera sin pareja se junta al azar con otra. Las parejas se quedan juntas. Cada pareja tiene crías en cada generación, según la regla de su presión de selección.</p>
+  <p class="msg" id="msg" aria-live="polite"></p>
+  <div class="breed hidden" id="breed"></div>
+  <h3>Panteras en su parche</h3>
+  <div class="gens" id="gens"></div>
+</section>
+
+<section class="card hidden" id="s5">
+  <h2>5. Datos de alelos de su parche</h2>
+  <p>Una fila por generación. Cada celda muestra el número de ese alelo y su frecuencia alélica.</p>
+  <div class="tablewrap"><table id="mydata"></table></div>
+  <div class="graphhead">
+    <h3>Frecuencia alélica a través de las generaciones</h3>
+    <label>Mostrar: <select id="graphPick"></select></label>
+  </div>
+  <div class="tablewrap graphwrap" id="graph"></div>
+</section>
+
+<section class="card hidden" id="s6">
+  <h2>6. Compare todas las poblaciones</h2>
+  <p>Cada vez que usted termina una generación, la computadora hace funcionar los Parches 2 a 6 y la población sin fragmentar con la misma presión de selección. Esta tabla muestra la generación más reciente.</p>
+  <div class="tablewrap"><table id="compare"></table></div>
+</section>
+
+<footer>Este es un modelo simplificado, no son datos reales de panteras. En este modelo las panteras nunca mueren y cada pareja tiene crías en cada generación, así que las poblaciones siguen creciendo. Las poblaciones reales no crecen para siempre. El acervo genético de cuentas y las reglas de crías vienen de la lección de OpenSciEd. Los parches que maneja la computadora, la opción “sin presión de selección” y el botón del carro se agregaron para esta simulación.</footer>
+</div>
+
+<script>window.STR = {"lang":"es","pageTitle":"Simulación de fragmentación del hábitat","kicker":"Biología · Unidad de selección natural · Lección 8","title":"Simulación de fragmentación del hábitat","otherLangHref":"index.html","otherLangCode":"en","otherLang":"English","intro":"Antes, las panteras de Florida vivían en un hábitat grande. Las autopistas y los edificios nuevos lo dividieron en parches pequeños, y las panteras no pueden cruzar de un parche a otro. En esta simulación, usted sigue un parche pequeño de panteras durante varias generaciones. Observe qué pasa con los alelos en una población pequeña.","keyTitle":"Clave: los 6 alelos","keyText":"Cada cuenta es un alelo del mismo gen. Cada pantera tiene 2 alelos. La población grande empezó con 6 alelos diferentes.","termsTitle":"Palabras clave","termPool":"\u003cb>Acervo genético (gene pool):\u003c/b> todos los alelos de una población.","termFreq":"\u003cb>Frecuencia alélica (allele frequency):\u003c/b> la fracción de todos los alelos que son de un tipo. Frecuencia alélica = número de ese alelo ÷ número total de alelos.","termDiv":"\u003cb>Diversidad genética (genetic diversity):\u003c/b> cuántos alelos diferentes tiene una población.","s1Title":"1. El hábitat y el acervo genético","s1Before":"Antes de las autopistas, todas las panteras compartían un acervo genético de 120 alelos, 20 de cada color. Cada frecuencia alélica era 20 ÷ 120 = 0.17.","s1After":"Las autopistas dividieron el hábitat en 6 parches. Cada parche recibió 6 panteras (12 alelos), elegidas al azar del acervo genético. Usted sigue el Parche 1. La computadora sigue los Parches 2 a 6.","btnFragment":"Fragmentar el hábitat","mapOne":"Un hábitat grande","mapHighway":"autopista","mapPatch":"Parche {n}","mapYours":"Parche 1 (suyo)","mapPanthers":"{n} panteras","poolLabel":"Acervo genético: 120 alelos","s2Title":"2. Generación 1 en cada parche","s2Text":"Cada celda muestra el número de ese alelo y su frecuencia alélica. Una raya (–) significa que ese alelo falta en esa población.","thPop":"Población","thSize":"Panteras","thGen":"Gen.","thPressure":"Presión de selección","thDiv":"Alelos diferentes","rowPatch":"Parche {n}","rowYours":"Parche 1 (suyo)","rowWhole":"Todos los parches juntos (sin fragmentar)","s3Title":"3. Elija una presión de selección","s3Text":"Una presión de selección cambia cuántas crías tiene cada pareja. Elija una para empezar. Puede cambiarla entre generaciones. La tabla de datos anota cuál usó.","hasNote":"“Tiene amarillo” o “tiene rojo” significa que la pantera tiene por lo menos 1 alelo de ese color.","p_fear":"Miedo a las personas","p_food":"Cambio en la fuente de alimento","p_pollution":"Contaminación","p_disease":"Enfermedad","p_none":"Sin presión de selección","ruleA":"Regla A","ruleB":"Regla B","ruleN":"Sin regla","ruleTextA":"Los dos padres tienen amarillo: 3 crías. Un padre tiene amarillo: 2 crías. Ninguno tiene amarillo: 1 cría.","ruleTextB":"Los dos padres tienen rojo: 1 cría. Un padre tiene rojo: 2 crías. Ninguno tiene rojo: 3 crías.","ruleTextN":"Cada pareja tiene 2 crías.","btnBaby":"Siguiente cría","btnGen":"Terminar esta generación","btnCar":"Un carro atropella a una pantera","btnReset":"Empezar de nuevo","genLabel":"Generación","dieLabel":"Dado de 4 caras","s4Title":"4. Su parche: la siguiente generación","s4Text":"Cada pantera sin pareja se junta al azar con otra. Las parejas se quedan juntas. Cada pareja tiene crías en cada generación, según la regla de su presión de selección.","needPressure":"Elija una presión de selección en el paso 3 para empezar.","readyGen":"Haga clic en “Siguiente cría” para formar la generación {n} una cría a la vez, o en “Terminar esta generación” para formarla toda de una vez.","eggParent":"Padre del óvulo","spermParent":"Padre del espermatozoide","pairOf":"Pareja {i} de {m}","ruleCheckA":"Padres con amarillo: {k} de 2, así que esta pareja tiene {n} crías.","ruleCheckB":"Padres con rojo: {k} de 2, así que esta pareja tiene {n} crías.","ruleCheckN":"Sin presión de selección, así que esta pareja tiene {n} crías.","punnettText":"Cada cría recibe 1 alelo de cada padre. El dado elige un cuadro.","offspringOf":"Cría {k} de {n}","rolled":"Salió un {d}","newPanther":"Pantera nueva","genDone":"La generación {n} está completa. Su parche ahora tiene {size} panteras.","noPairs":"Su parche no tiene parejas que puedan tener crías, así que la generación {n} no tiene panteras nuevas.","singles1":"1 pantera no tiene pareja en esta generación.","singlesN":"{n} panteras no tienen pareja en esta generación.","maxGen":"Llegó a la generación {n}, el final de esta prueba. Haga clic en “Empezar de nuevo” para probar un parche nuevo.","carMsg":"Un carro atropelló a una pantera de su parche. Tenía un alelo {a} y un alelo {b}.","carMate":" Su pareja ahora está sola y recibirá una pareja nueva.","carNone":"No quedan panteras en su parche.","panthersTitle":"Panteras en su parche","genGroup":"Generación {n}","countPanthers1":"1 pantera","countPanthersN":"{n} panteras","newTag":"nueva","s5Title":"5. Datos de alelos de su parche","s5Text":"Una fila por generación. Cada celda muestra el número de ese alelo y su frecuencia alélica.","graphTitle":"Frecuencia alélica a través de las generaciones","graphShow":"Mostrar:","yAxis":"Frecuencia alélica","xAxis":"Generación","s6Title":"6. Compare todas las poblaciones","s6Text":"Cada vez que usted termina una generación, la computadora hace funcionar los Parches 2 a 6 y la población sin fragmentar con la misma presión de selección. Esta tabla muestra la generación más reciente.","emptyData":"Fragmente el hábitat para empezar a reunir datos.","a0":"rojo","a1":"amarillo","a2":"azul","a3":"verde","a4":"morado","a5":"anaranjado","A0":"Rojo","A1":"Amarillo","A2":"Azul","A3":"Verde","A4":"Morado","A5":"Anaranjado","footer":"Este es un modelo simplificado, no son datos reales de panteras. En este modelo las panteras nunca mueren y cada pareja tiene crías en cada generación, así que las poblaciones siguen creciendo. Las poblaciones reales no crecen para siempre. El acervo genético de cuentas y las reglas de crías vienen de la lección de OpenSciEd. Los parches que maneja la computadora, la opción “sin presión de selección” y el botón del carro se agregaron para esta simulación."};</script>
+<script>
+/* Fragmentation model (OpenSciEd B.4 Lesson 8, bead model).
+ * Pure logic, no DOM. Shared by the page and by test.js.
+ *
+ * Alleles are numbers 0-5: 0 red, 1 yellow, 2 blue, 3 green, 4 purple, 5 orange.
+ * A panther is {id, a:[allele, allele], gen, mate}.  mate = id of partner or null.
+ * A population ("pop") is {name, panthers:[], gen, history:[]}.
+ *
+ * Lesson 9 hook: geneFlow() moves panthers between patches along a corridor.
+ * It is tested here but not shown on the Lesson 8 page.
+ */
+(function (root) {
+  "use strict";
+
+  const N_ALLELES = 6;
+  const RED = 0, YELLOW = 1;
+
+  // Offspring rules from the Lesson 8 Model Instructions/Key (slide K).
+  // "has" = the parent carries at least one copy of the rule's allele.
+  const RULES = {
+    A: { allele: YELLOW, both: 3, one: 2, none: 1 }, // yellow allele helps
+    B: { allele: RED, both: 1, one: 2, none: 3 },    // red allele hurts
+    N: { allele: null, both: 2, one: 2, none: 2 }    // no selection pressure (added)
+  };
+
+  // Selection pressures from the Model Instructions/Key examples.
+  const PRESSURES = [
+    { key: "fear", rule: "A" },
+    { key: "food", rule: "A" },
+    { key: "pollution", rule: "B" },
+    { key: "disease", rule: "B" },
+    { key: "none", rule: "N" }
+  ];
+
+  function makeRand(seed) {
+    // mulberry32
+    let s = seed >>> 0;
+    return function () {
+      s = (s + 0x6D2B79F5) >>> 0;
+      let t = s;
+      t = Math.imul(t ^ (t >>> 15), t | 1);
+      t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    };
+  }
+
+  function shuffle(arr, rand) {
+    for (let i = arr.length - 1; i > 0; i--) {
+      const j = Math.floor(rand() * (i + 1));
+      const t = arr[i]; arr[i] = arr[j]; arr[j] = t;
+    }
+    return arr;
+  }
+
+  // The class bead container: about 120 beads, 6 colors, equal numbers.
+  function makePool(perColor) {
+    const pool = [];
+    for (let c = 0; c < N_ALLELES; c++) for (let k = 0; k < perColor; k++) pool.push(c);
+    return pool;
+  }
+
+  let nextId = 1;
+  function newPanther(a, gen) { return { id: nextId++, a: a.slice(), gen: gen, mate: null }; }
+
+  function makePop(name, alleles, gen) {
+    const panthers = [];
+    for (let i = 0; i + 1 < alleles.length; i += 2) panthers.push(newPanther([alleles[i], alleles[i + 1]], gen));
+    const pop = { name: name, panthers: panthers, gen: gen, history: [] };
+    record(pop, null);
+    return pop;
+  }
+
+  // Fragment the habitat: each patch scoops 2 x panthersPer beads at random from the same container.
+  function fragment(pool, nPatches, panthersPer, rand) {
+    const beads = shuffle(pool.slice(), rand);
+    const patches = [];
+    for (let p = 0; p < nPatches; p++) {
+      patches.push(makePop("patch" + (p + 1), beads.slice(p * panthersPer * 2, (p + 1) * panthersPer * 2), 1));
+    }
+    return patches;
+  }
+
+  // "Not fragmented": every panther from every patch in one big population.
+  function combine(name, pops) {
+    const alleles = [];
+    pops.forEach(function (pop) { pop.panthers.forEach(function (pa) { alleles.push(pa.a[0], pa.a[1]); }); });
+    return makePop(name, alleles, pops[0].gen);
+  }
+
+  function counts(pop) {
+    const c = new Array(N_ALLELES).fill(0);
+    pop.panthers.forEach(function (pa) { c[pa.a[0]]++; c[pa.a[1]]++; });
+    return c;
+  }
+
+  function stats(pop) {
+    const c = counts(pop);
+    const total = pop.panthers.length * 2;
+    return {
+      gen: pop.gen,
+      size: pop.panthers.length,
+      counts: c,
+      freq: c.map(function (x) { return total ? x / total : 0; }),
+      nAlleles: c.filter(function (x) { return x > 0; }).length
+    };
+  }
+
+  function record(pop, ruleKey) {
+    const s = stats(pop);
+    s.rule = ruleKey;
+    // replace a row for the same generation (a car strike changes the current generation)
+    if (pop.history.length && pop.history[pop.history.length - 1].gen === s.gen) pop.history[pop.history.length - 1] = s;
+    else pop.history.push(s);
+    return s;
+  }
+
+  function has(pa, allele) { return pa.a[0] === allele || pa.a[1] === allele; }
+
+  function offspringCount(ruleKey, p1, p2) {
+    const r = RULES[ruleKey];
+    if (r.allele === null) return r.both;
+    const n = (has(p1, r.allele) ? 1 : 0) + (has(p2, r.allele) ? 1 : 0);
+    return n === 2 ? r.both : n === 1 ? r.one : r.none;
+  }
+
+  // Die face 1-4 picks one square of the 2x2 Punnett square:
+  // 1 = first allele of each parent, 2 = P1 first + P2 second, 3 = P1 second + P2 first, 4 = second of each.
+  function childAlleles(p1, p2, die) {
+    const i = die <= 2 ? 0 : 1;
+    const j = die % 2 === 1 ? 0 : 1;
+    return [p1.a[i], p2.a[j]];
+  }
+
+  // Pair every panther that has no mate yet. Pairs stay together (mate choice is random, never changed).
+  function pairUp(pop, rand) {
+    const single = shuffle(pop.panthers.filter(function (pa) { return pa.mate === null; }), rand);
+    for (let i = 0; i + 1 < single.length; i += 2) { single[i].mate = single[i + 1].id; single[i + 1].mate = single[i].id; }
+  }
+
+  function pairs(pop) {
+    const byId = {};
+    pop.panthers.forEach(function (pa) { byId[pa.id] = pa; });
+    const out = [];
+    pop.panthers.forEach(function (pa) {
+      if (pa.mate !== null && pa.id < pa.mate && byId[pa.mate]) out.push([pa, byId[pa.mate]]);
+    });
+    return out;
+  }
+
+  // Plan a whole generation: pair up, then every pair reproduces by the rule.
+  // In the lesson, panthers never die and every pair keeps reproducing each generation.
+  function planGeneration(pop, ruleKey, rand) {
+    pairUp(pop, rand);
+    const births = [];
+    pairs(pop).forEach(function (pr, idx) {
+      const n = offspringCount(ruleKey, pr[0], pr[1]);
+      for (let k = 0; k < n; k++) {
+        const die = 1 + Math.floor(rand() * 4);
+        births.push({ pair: idx, p1: pr[0], p2: pr[1], n: n, k: k, die: die, child: childAlleles(pr[0], pr[1], die) });
+      }
+    });
+    return { rule: ruleKey, births: births, nPairs: pairs(pop).length };
+  }
+
+  function commitGeneration(pop, plan) {
+    pop.gen += 1;
+    plan.births.forEach(function (b) { b.panther = newPanther(b.child, pop.gen); pop.panthers.push(b.panther); });
+    return record(pop, plan.rule);
+  }
+
+  function runGeneration(pop, ruleKey, rand) {
+    return commitGeneration(pop, planGeneration(pop, ruleKey, rand));
+  }
+
+  // A panther is hit by a car (TE discussion prompt). Returns the panther removed.
+  function removeRandom(pop, rand) {
+    if (!pop.panthers.length) return null;
+    const idx = Math.floor(rand() * pop.panthers.length);
+    const gone = pop.panthers.splice(idx, 1)[0];
+    pop.panthers.forEach(function (pa) { if (pa.mate === gone.id) pa.mate = null; });
+    record(pop, pop.history.length ? pop.history[pop.history.length - 1].rule : null);
+    return gone;
+  }
+
+  // Lesson 9 hook (not used on the Lesson 8 page): a corridor lets `migrants` random
+  // panthers from each patch move to the next patch along the corridor each generation.
+  function geneFlow(pops, migrants, rand) {
+    const moving = pops.map(function (pop) {
+      const out = [];
+      for (let m = 0; m < migrants && pop.panthers.length > 1; m++) {
+        const gone = pop.panthers.splice(Math.floor(rand() * pop.panthers.length), 1)[0];
+        pop.panthers.forEach(function (pa) { if (pa.mate === gone.id) pa.mate = null; });
+        gone.mate = null;
+        out.push(gone);
+      }
+      return out;
+    });
+    pops.forEach(function (pop, i) {
+      const from = moving[(i - 1 + pops.length) % pops.length];
+      from.forEach(function (pa) { pop.panthers.push(pa); });
+    });
+  }
+
+  const api = {
+    N_ALLELES: N_ALLELES, RED: RED, YELLOW: YELLOW, RULES: RULES, PRESSURES: PRESSURES,
+    makeRand: makeRand, shuffle: shuffle, makePool: makePool, makePop: makePop, fragment: fragment,
+    combine: combine, counts: counts, stats: stats, record: record, offspringCount: offspringCount,
+    childAlleles: childAlleles, pairUp: pairUp, pairs: pairs, planGeneration: planGeneration,
+    commitGeneration: commitGeneration, runGeneration: runGeneration, removeRandom: removeRandom,
+    geneFlow: geneFlow
+  };
+  if (typeof module !== "undefined" && module.exports) module.exports = api;
+  else root.FragModel = api;
+})(this);
+
+</script>
+<script>
+(function () {
+"use strict";
+const S = window.STR, M = window.FragModel;
+const N_PATCHES = 6, PER_PATCH = 6, PER_COLOR = 20, MAX_GEN = 6;
+const COLORS = ["#c62828", "#f2b632", "#1f5fae", "#2e7d32", "#6a3d9a", "#ef7d1f"];
+const GLYPH_FILL = ["#fff", "#303B39", "#fff", "#fff", "#fff", "#303B39"];
+const $ = function (id) { return document.getElementById(id); };
+function t(key, vars) {
+  let s = S[key];
+  if (vars) Object.keys(vars).forEach(function (k) { s = s.split("{" + k + "}").join(vars[k]); });
+  return s;
+}
+
+// Seed from ?seed=123 for repeatable demos; otherwise random.
+const qs = new URLSearchParams(location.search);
+const seedParam = parseInt(qs.get("seed"), 10);
+let rand = M.makeRand(isNaN(seedParam) ? Math.floor(Math.random() * 4294967296) : seedParam);
+
+let state;
+function freshState() {
+  return { phase: "pool", pool: M.makePool(PER_COLOR), patches: null, whole: null, pressure: null,
+           plan: null, step: 0, msg: "", alert: false, graphPick: "0", newIds: new Set() };
+}
+
+// ---- drawing helpers ----
+function glyph(c, cx, cy, r, fill) {
+  const g = r * 0.5;
+  switch (c) {
+    case 0: return '<circle cx="' + cx + '" cy="' + cy + '" r="' + (g * 0.8) + '" fill="' + fill + '"/>';
+    case 1: return '<polygon points="' + cx + ',' + (cy - g) + ' ' + (cx + g) + ',' + (cy + g * 0.8) + ' ' + (cx - g) + ',' + (cy + g * 0.8) + '" fill="' + fill + '"/>';
+    case 2: return '<rect x="' + (cx - g * 0.75) + '" y="' + (cy - g * 0.75) + '" width="' + (g * 1.5) + '" height="' + (g * 1.5) + '" fill="' + fill + '"/>';
+    case 3: return '<polygon points="' + cx + ',' + (cy - g) + ' ' + (cx + g) + ',' + cy + ' ' + cx + ',' + (cy + g) + ' ' + (cx - g) + ',' + cy + '" fill="' + fill + '"/>';
+    case 4: { let p = ""; for (let i = 0; i < 10; i++) { const a = -Math.PI / 2 + i * Math.PI / 5, rr = i % 2 ? g * 0.45 : g; p += (cx + rr * Math.cos(a)).toFixed(2) + "," + (cy + rr * Math.sin(a)).toFixed(2) + " "; } return '<polygon points="' + p + '" fill="' + fill + '"/>'; }
+    default: return '<path d="M' + (cx - g) + ' ' + cy + 'H' + (cx + g) + 'M' + cx + ' ' + (cy - g) + 'V' + (cy + g) + '" stroke="' + fill + '" stroke-width="' + (g * 0.55) + '"/>';
+  }
+}
+function bead(c) {
+  return '<svg class="bead" viewBox="0 0 24 24" role="img" aria-label="' + S["a" + c] + '"><circle cx="12" cy="12" r="10.5" fill="' + COLORS[c] + '" stroke="#303B39" stroke-width="1.2"/>' + glyph(c, 12, 12, 10, GLYPH_FILL[c]) + '</svg>';
+}
+function panther(pa, cls) {
+  return '<span class="pan' + (cls ? " " + cls : "") + '" title="' + S["a" + pa.a[0]] + " + " + S["a" + pa.a[1]] + '">' + bead(pa.a[0]) + bead(pa.a[1]) + '</span>';
+}
+function fmt(x) { return x.toFixed(2); }
+function pressureName(key) { return key ? S["p_" + key] : "–"; }
+function ruleOf(key) { for (const p of M.PRESSURES) if (p.key === key) return p.rule; return "N"; }
+
+function legend() {
+  let h = "";
+  for (let c = 0; c < M.N_ALLELES; c++) h += "<li>" + bead(c) + S["A" + c] + "</li>";
+  $("legend").innerHTML = h;
+}
+
+function drawPool() {
+    // Show the 120 beads; after fragmentation, fade out the ones scooped into patches (same number per color as drawn).
+  const left = new Array(M.N_ALLELES).fill(PER_COLOR);
+  if (state.founders) state.founders.forEach(function (st) { st.counts.forEach(function (n, c) { left[c] -= n; }); });
+  let h = "";
+  for (let c = 0; c < M.N_ALLELES; c++) for (let k = 0; k < PER_COLOR; k++) h += k < left[c] ? bead(c) : bead(c).replace('class="bead"', 'class="bead taken"');
+  $("pool").innerHTML = h;
+}
+
+function drawMap() {
+  const W = 480, H = 300;
+  let s = '<svg class="map" viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="' + (state.patches ? S.s1After : S.mapOne) + '">';
+  s += '<rect x="0" y="0" width="' + W + '" height="' + H + '" fill="' + "#e9efe4" + '"/>';
+  if (!state.patches) {
+    s += '<rect x="20" y="20" width="440" height="260" rx="30" fill="var(--habitat)" stroke="var(--habitatB)" stroke-width="3"/>';
+    s += '<text x="240" y="158" text-anchor="middle" font-size="22" font-weight="700" fill="#303B39">' + S.mapOne + '</text>';
+  } else {
+    const cw = 440 / 3, ch = 260 / 2, gap = 26;
+    for (let i = 0; i < N_PATCHES; i++) {
+      const col = i % 3, row = Math.floor(i / 3);
+      const x = 20 + col * cw + (col ? gap / 2 : 0), y = 20 + row * ch + (row ? gap / 2 : 0);
+      const w = cw - (col === 0 || col === 2 ? gap / 2 : gap), h = ch - gap / 2;
+      const mine = i === 0;
+      s += '<rect x="' + x + '" y="' + y + '" width="' + w + '" height="' + h + '" rx="14" fill="var(--habitat)" stroke="' + (mine ? "var(--mine)" : "var(--habitatB)") + '" stroke-width="' + (mine ? 4 : 2) + '"/>';
+      s += '<text x="' + (x + w / 2) + '" y="' + (y + h / 2 - 4) + '" text-anchor="middle" font-size="17" font-weight="700" fill="#303B39">' + (mine ? S.mapYours : t("mapPatch", { n: i + 1 })) + '</text>';
+      s += '<text x="' + (x + w / 2) + '" y="' + (y + h / 2 + 18) + '" text-anchor="middle" font-size="15" fill="#303B39">' + t("mapPanthers", { n: state.patches[i].panthers.length }) + '</text>';
+    }
+    // highways
+    const hx1 = 20 + cw, hx2 = 20 + 2 * cw, hy = 20 + ch;
+    s += '<g stroke="var(--road)" stroke-width="' + (gap - 8) + '">';
+    s += '<line x1="' + hx1 + '" y1="0" x2="' + hx1 + '" y2="' + H + '"/><line x1="' + hx2 + '" y1="0" x2="' + hx2 + '" y2="' + H + '"/><line x1="0" y1="' + hy + '" x2="' + W + '" y2="' + hy + '"/></g>';
+    s += '<g stroke="#fff" stroke-width="2" stroke-dasharray="10 8">';
+    s += '<line x1="' + hx1 + '" y1="0" x2="' + hx1 + '" y2="' + H + '"/><line x1="' + hx2 + '" y1="0" x2="' + hx2 + '" y2="' + H + '"/><line x1="0" y1="' + hy + '" x2="' + W + '" y2="' + hy + '"/></g>';
+    s += '<text x="' + (hx1 + 5) + '" y="' + (H - 8) + '" font-size="13" fill="#303B39" transform="rotate(-90 ' + (hx1 + 5) + ' ' + (H - 8) + ')">' + S.mapHighway + '</text>';
+  }
+  $("map").innerHTML = s + "</svg>";
+}
+
+// ---- tables ----
+function alleleHead() {
+  let h = "";
+  for (let c = 0; c < M.N_ALLELES; c++) h += '<th><span class="hd">' + bead(c) + S["A" + c] + "</span></th>";
+  return h;
+}
+function alleleCells(st) {
+  let h = "";
+  for (let c = 0; c < M.N_ALLELES; c++) {
+    h += st.counts[c] === 0 ? '<td class="zero">–</td>' : "<td>" + st.counts[c] + '<span class="f">' + fmt(st.freq[c]) + "</span></td>";
+  }
+  return h;
+}
+function popLabel(i) { return i === "w" ? S.rowWhole : i === 0 ? S.rowYours : t("rowPatch", { n: i + 1 }); }
+function popTable(pick) {
+  let h = "<thead><tr><th>" + S.thPop + "</th><th>" + S.thSize + "</th>" + alleleHead() + "<th>" + S.thDiv + "</th></tr></thead><tbody>";
+  const rows = state.patches.map(function (p, i) { return [i, pick(p, i)]; });
+  rows.push(["w", pick(state.whole, "w")]);
+  rows.forEach(function (r) {
+    const st = r[1];
+    h += '<tr class="' + (r[0] === 0 ? "mine" : r[0] === "w" ? "whole" : "") + '"><th>' + popLabel(r[0]) + "</th><td>" + st.size + "</td>" + alleleCells(st) + "<td>" + st.nAlleles + "</td></tr>";
+  });
+  return h + "</tbody>";
+}
+function drawGen1() { $("gen1").innerHTML = popTable(function (p, i) { return i === "w" ? p.history[0] : state.founders[i]; }); }
+function drawCompare() {
+  const g = state.patches[0].gen;
+  $("compare").innerHTML = "<caption style=\"text-align:left;font-weight:700;padding-bottom:4px\">" + S.genLabel + " " + g + "</caption>" + popTable(function (p) { return p.history[p.history.length - 1]; });
+}
+function drawMyData() {
+  const pop = state.patches[0];
+  let h = "<thead><tr><th>" + S.thGen + "</th><th>" + S.thPressure + "</th><th>" + S.thSize + "</th>" + alleleHead() + "<th>" + S.thDiv + "</th></tr></thead><tbody>";
+  pop.history.forEach(function (st) {
+    h += "<tr><th>" + st.gen + "</th><td>" + pressureName(st.pkey) + "</td><td>" + st.size + "</td>" + alleleCells(st) + "<td>" + st.nAlleles + "</td></tr>";
+  });
+  $("mydata").innerHTML = h + "</tbody>";
+}
+
+// ---- graph ----
+function drawGraphPick() {
+  let h = "";
+  for (let i = 0; i < N_PATCHES; i++) h += '<option value="' + i + '">' + popLabel(i) + "</option>";
+  h += '<option value="w">' + S.rowWhole + "</option>";
+  $("graphPick").innerHTML = h;
+  $("graphPick").value = state.graphPick;
+}
+function drawGraph() {
+  const pop = state.graphPick === "w" ? state.whole : state.patches[+state.graphPick];
+  const W = 640, H = 330, L = 58, R = 18, T = 14, B = 52;
+  const pw = W - L - R, ph = H - T - B;
+  const X = function (g) { return L + (g - 1) / (MAX_GEN - 1) * pw; };
+  const Y = function (f) { return T + (1 - f) * ph; };
+  let s = '<svg class="graph" viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="' + S.graphTitle + ": " + popLabel(state.graphPick === "w" ? "w" : +state.graphPick) + '">';
+  for (let k = 0; k <= 10; k++) {
+    const f = k / 10, y = Y(f);
+    s += '<line x1="' + L + '" y1="' + y + '" x2="' + (W - R) + '" y2="' + y + '" stroke="' + (k % 5 ? "#ececea" : "#cfcfcb") + '"/>';
+    if (k % 2 === 0) s += '<text x="' + (L - 8) + '" y="' + (y + 5) + '" text-anchor="end" font-size="14" fill="#303B39">' + f.toFixed(1) + "</text>";
+  }
+  for (let g = 1; g <= MAX_GEN; g++) {
+    s += '<line x1="' + X(g) + '" y1="' + T + '" x2="' + X(g) + '" y2="' + (T + ph) + '" stroke="#ececea"/>';
+    s += '<text x="' + X(g) + '" y="' + (T + ph + 20) + '" text-anchor="middle" font-size="14" fill="#303B39">' + g + "</text>";
+  }
+  s += '<line x1="' + L + '" y1="' + (T + ph) + '" x2="' + (W - R) + '" y2="' + (T + ph) + '" stroke="#303B39" stroke-width="1.5"/>';
+  s += '<line x1="' + L + '" y1="' + T + '" x2="' + L + '" y2="' + (T + ph) + '" stroke="#303B39" stroke-width="1.5"/>';
+  s += '<text x="' + (L + pw / 2) + '" y="' + (H - 8) + '" text-anchor="middle" font-size="15" font-weight="700" fill="#303B39">' + S.xAxis + "</text>";
+  s += '<text x="16" y="' + (T + ph / 2) + '" text-anchor="middle" font-size="15" font-weight="700" fill="#303B39" transform="rotate(-90 16 ' + (T + ph / 2) + ')">' + S.yAxis + "</text>";
+  // one point per generation: use the last record of each generation
+  const byGen = {};
+  pop.history.forEach(function (st) { byGen[st.gen] = st; });
+  const gens = Object.keys(byGen).map(Number).sort(function (a, b) { return a - b; });
+  for (let c = 0; c < M.N_ALLELES; c++) {
+    const pts = gens.map(function (g) { return [X(g), Y(byGen[g].freq[c])]; });
+    // tiny offset so overlapping lines (e.g. several alleles at 0) stay visible
+    const off = (c - 2.5) * 1.6;
+    if (pts.length > 1) s += '<polyline fill="none" stroke="' + COLORS[c] + '" stroke-width="3" points="' + pts.map(function (p) { return p[0] + "," + (p[1] + off); }).join(" ") + '"/>';
+    pts.forEach(function (p) {
+      s += '<g><circle cx="' + p[0] + '" cy="' + (p[1] + off) + '" r="7" fill="' + COLORS[c] + '" stroke="#303B39" stroke-width="1"/>' + glyph(c, p[0], p[1] + off, 7, GLYPH_FILL[c]) + "</g>";
+    });
+  }
+  $("graph").innerHTML = s + "</svg>";
+}
+
+// ---- your patch ----
+function drawGens() {
+  const pop = state.patches[0];
+  const groups = {};
+  pop.panthers.forEach(function (pa) { (groups[pa.gen] = groups[pa.gen] || []).push(pa); });
+  // offspring planned but not yet committed appear as the coming generation
+  const pending = state.plan ? state.plan.births.slice(0, state.step) : [];
+  let h = "";
+  Object.keys(groups).map(Number).sort(function (a, b) { return a - b; }).forEach(function (g) {
+    const list = groups[g];
+    h += '<div class="genrow"><div class="gl">' + t("genGroup", { n: g }) + " · " + (list.length === 1 ? S.countPanthers1 : t("countPanthersN", { n: list.length })) + '</div><div class="pans">';
+    list.forEach(function (pa) { h += panther(pa, (state.newIds.has(pa.id) ? "new" : "") + (pa.mate === null ? " single" : "")); });
+    h += "</div></div>";
+  });
+  if (pending.length) {
+    h += '<div class="genrow"><div class="gl">' + t("genGroup", { n: pop.gen + 1 }) + " · " + (pending.length === 1 ? S.countPanthers1 : t("countPanthersN", { n: pending.length })) + '</div><div class="pans">';
+    pending.forEach(function (b) { h += panther({ a: b.child }, "new"); });
+    h += "</div></div>";
+  }
+  $("gens").innerHTML = h;
+}
+
+function drawBreed(b) {
+  const box = $("breed");
+  if (!b) { box.classList.add("hidden"); box.innerHTML = ""; return; }
+  box.classList.remove("hidden");
+  const rule = state.plan.rule;
+  const r = M.RULES[rule];
+  const k = r.allele === null ? 0 : (b.p1.a.indexOf(r.allele) >= 0 ? 1 : 0) + (b.p2.a.indexOf(r.allele) >= 0 ? 1 : 0);
+  const check = rule === "A" ? t("ruleCheckA", { k: k, n: b.n }) : rule === "B" ? t("ruleCheckB", { k: k, n: b.n }) : t("ruleCheckN", { n: b.n });
+  let pun = '<table class="punnett"><tr><th class="corner"></th><th>' + bead(b.p2.a[0]) + "</th><th>" + bead(b.p2.a[1]) + "</th></tr>";
+  for (let i = 0; i < 2; i++) {
+    pun += "<tr><th>" + bead(b.p1.a[i]) + "</th>";
+    for (let j = 0; j < 2; j++) {
+      const face = i * 2 + j + 1;
+      pun += '<td class="' + (face === b.die ? "hit" : "") + '"><span class="n">' + face + '</span><span class="cell">' + bead(b.p1.a[i]) + bead(b.p2.a[j]) + "</span></td>";
+    }
+    pun += "</tr>";
+  }
+  pun += "</table>";
+  box.innerHTML =
+    '<div><div class="who">' + S.eggParent + "</div>" + panther(b.p1, "big") + "</div>" +
+    '<div><div class="who">' + S.spermParent + "</div>" + panther(b.p2, "big") + "</div>" +
+    '<div class="breedText"><p><b>' + t("pairOf", { i: b.pair + 1, m: state.plan.nPairs }) + "</b> · " + check + "</p>" +
+    "<p>" + S.punnettText + "</p><p><b>" + t("offspringOf", { k: b.k + 1, n: b.n }) + "</b> · " + t("rolled", { d: b.die }) + "</p></div>" +
+    pun + '<span class="arrow" aria-hidden="true">→</span><div><div class="who">' + S.newPanther + "</div>" + panther({ a: b.child }, "big new") + "</div>";
+}
+
+function rollDie(d) {
+  const f = $("dieface");
+  f.textContent = d;
+  f.classList.remove("rolling"); void f.offsetWidth; f.classList.add("rolling");
+}
+
+function singlesNote(pop) {
+  const n = pop.panthers.filter(function (pa) { return pa.mate === null; }).length;
+  return n === 0 ? "" : " " + (n === 1 ? S.singles1 : t("singlesN", { n: n }));
+}
+
+function setMsg(m, alert) { state.msg = m; state.alert = !!alert; }
+
+function drawControls() {
+  const pop = state.patches ? state.patches[0] : null;
+  const done = pop && pop.gen >= MAX_GEN;
+  const ready = !!state.pressure && !done;
+  $("baby").disabled = !ready;
+  $("finish").disabled = !ready;
+  $("car").disabled = !pop || !!state.plan || pop.panthers.length === 0 || done;
+  $("genNum").textContent = pop ? pop.gen : 1;
+  [].forEach.call(document.querySelectorAll("#pressures input"), function (inp) {
+    inp.disabled = !!state.plan || done;
+    inp.parentNode.classList.toggle("off", inp.disabled && !inp.checked);
+  });
+  const m = $("msg");
+  m.textContent = state.msg;
+  m.classList.toggle("alert", state.alert);
+}
+
+function drawPressures() {
+  let h = "";
+  M.PRESSURES.forEach(function (p) {
+    h += '<label><input type="radio" name="pressure" value="' + p.key + '"' + (state.pressure === p.key ? " checked" : "") + '><span><span class="pn">' + S["p_" + p.key] + '</span><span class="pr">' + S["rule" + p.rule] + "</span></span></label>";
+  });
+  $("pressures").innerHTML = h;
+}
+
+function drawAll() {
+  drawMap(); drawPool();
+  const on = !!state.patches;
+  ["s2", "s3", "s4", "s5", "s6", "controls"].forEach(function (id) { $(id).classList.toggle("hidden", !on); });
+  $("fragment").classList.toggle("hidden", on);
+  $("s1text").textContent = on ? S.s1After : S.s1Before;
+  if (!on) return;
+  drawGen1(); drawGens(); drawMyData(); drawGraph(); drawCompare(); drawControls();
+}
+
+// ---- actions ----
+function startPlan() {
+  const pop = state.patches[0];
+  state.newIds = new Set();
+  state.plan = M.planGeneration(pop, ruleOf(state.pressure), rand);
+  state.step = 0;
+}
+
+function commit() {
+  const pop = state.patches[0];
+  const plan = state.plan;
+  const rule = plan.rule;
+  M.commitGeneration(pop, plan);
+  pop.history[pop.history.length - 1].pkey = state.pressure;
+  state.newIds = new Set(plan.births.map(function (b) { return b.panther.id; }));
+  for (let i = 1; i < N_PATCHES; i++) { M.runGeneration(state.patches[i], rule, rand); state.patches[i].history[state.patches[i].history.length - 1].pkey = state.pressure; }
+  M.runGeneration(state.whole, rule, rand);
+  state.whole.history[state.whole.history.length - 1].pkey = state.pressure;
+  state.plan = null; state.step = 0;
+  if (!plan.births.length) setMsg(t("noPairs", { n: pop.gen }), true);
+  else setMsg(t("genDone", { n: pop.gen, size: pop.panthers.length }));
+  if (pop.gen >= MAX_GEN) setMsg(state.msg + " " + t("maxGen", { n: pop.gen }));
+}
+
+function canBreed() { return state.patches && state.pressure && state.patches[0].gen < MAX_GEN; }
+
+function nextBaby() {
+  if (!canBreed()) return;
+  if (!state.plan) startPlan();
+  const plan = state.plan;
+  if (!plan.births.length) { drawBreed(null); commit(); drawAll(); return; }
+  const b = plan.births[state.step];
+  state.step++;
+  rollDie(b.die);
+  drawBreed(b);
+  setMsg(t("genGroup", { n: state.patches[0].gen + 1 }) + ": " + t("offspringOf", { k: state.step, n: plan.births.length }) + "." + (state.step === 1 ? singlesNote(state.patches[0]) : ""));
+  if (state.step >= plan.births.length) commit();
+  drawAll();
+}
+
+function finishGen() {
+  if (!canBreed()) return;
+  if (!state.plan) startPlan();
+  const plan = state.plan;
+  if (plan.births.length) { const b = plan.births[plan.births.length - 1]; rollDie(b.die); drawBreed(b); } else drawBreed(null);
+  const note = singlesNote(state.patches[0]);
+  commit();
+  if (note) setMsg(state.msg + note);
+  drawAll();
+}
+
+function carHit() {
+  if (!state.patches || state.plan || state.patches[0].gen >= MAX_GEN) return;
+  const pop = state.patches[0];
+  const lastP = pop.history[pop.history.length - 1].pkey;
+  const gone = M.removeRandom(pop, rand);
+  if (!gone) { setMsg(S.carNone, true); drawAll(); return; }
+  pop.history[pop.history.length - 1].pkey = lastP;
+  setMsg(t("carMsg", { a: S["a" + gone.a[0]], b: S["a" + gone.a[1]] }) + (gone.mate !== null ? S.carMate : ""), true);
+  drawBreed(null);
+  drawAll();
+}
+
+function fragmentNow() {
+  state.patches = M.fragment(state.pool, N_PATCHES, PER_PATCH, rand);
+  state.whole = M.combine("whole", state.patches);
+  state.founders = state.patches.map(function (p) { return p.history[0]; });
+  state.patches.forEach(function (p) { p.history[0].pkey = null; });
+  state.whole.history[0].pkey = null;
+  setMsg(S.needPressure);
+  drawGraphPick();
+  drawPressures();
+  drawAll();
+}
+
+function reset() {
+  state = freshState();
+  drawBreed(null);
+  $("dieface").textContent = "–";
+  drawAll();
+}
+
+// ---- wiring ----
+state = freshState();
+legend();
+drawAll();
+$("fragment").addEventListener("click", fragmentNow);
+$("baby").addEventListener("click", nextBaby);
+$("finish").addEventListener("click", finishGen);
+$("car").addEventListener("click", carHit);
+$("reset").addEventListener("click", reset);
+$("graphPick").addEventListener("change", function () { state.graphPick = this.value; drawGraph(); });
+$("pressures").addEventListener("change", function (e) {
+  if (e.target.name !== "pressure") return;
+  state.pressure = e.target.value;
+  setMsg(t("readyGen", { n: state.patches[0].gen + 1 }));
+  drawControls();
+});
+})();
+
+</script>
+</body>
+</html>
