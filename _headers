@@ -1,0 +1,5 @@
+# Keep the quarkyard.pages.dev copy of the site out of Google so it is not
+# seen as a duplicate of quarkyard.com. (Branch previews already get noindex
+# from Cloudflare automatically.)
+https://:project.pages.dev/*
+  X-Robots-Tag: noindex
